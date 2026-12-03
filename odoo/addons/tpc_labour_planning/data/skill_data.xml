@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Loại kỹ năng "Quầy làm việc": nhân viên chỉ được xếp vào quầy ở cấp "Đạt" (100%) -->
+    <record id="skill_type_station" model="hr.skill.type">
+        <field name="name">Quầy làm việc</field>
+    </record>
+    <record id="skill_level_learning" model="hr.skill.level">
+        <field name="name">Đang học</field>
+        <field name="level_progress">30</field>
+        <field name="skill_type_id" ref="skill_type_station"/>
+    </record>
+    <record id="skill_level_passed" model="hr.skill.level">
+        <field name="name">Đạt</field>
+        <field name="level_progress">100</field>
+        <field name="skill_type_id" ref="skill_type_station"/>
+    </record>
+    <record id="station_service" model="hr.skill"><field name="name">Phục vụ</field><field name="skill_type_id" ref="skill_type_station"/></record>
+    <record id="station_cashier" model="hr.skill"><field name="name">Thu ngân</field><field name="skill_type_id" ref="skill_type_station"/></record>
+    <record id="station_makeline" model="hr.skill"><field name="name">Bếp - Make line</field><field name="skill_type_id" ref="skill_type_station"/></record>
+    <record id="station_cutpack" model="hr.skill"><field name="name">Bếp - Cut &amp; Pack</field><field name="skill_type_id" ref="skill_type_station"/></record>
+    <record id="station_delivery" model="hr.skill"><field name="name">Giao hàng</field><field name="skill_type_id" ref="skill_type_station"/></record>
+</odoo>

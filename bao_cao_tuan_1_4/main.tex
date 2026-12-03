@@ -164,6 +164,7 @@ Phân tích, thiết kế và triển khai thử nghiệm trên Odoo một hệ 
 \item Thiết kế hệ thống ở mức logic (yêu cầu, use case, sơ đồ lớp) và mức vật lý (model Odoo, phân quyền, kiến trúc triển khai).
 \item Cài đặt và tuỳ biến Odoo 18 Community; tự viết add-on \texttt{tpc\_labour\_planning} để tính giờ công đề xuất và theo dõi \%COL.
 \item Mô phỏng lại tháng 8/2026 trên hệ thống để so sánh trước và sau; xin xác nhận của doanh nghiệp.
+\item Mở rộng sang 2 quy trình hỗ trợ: \textbf{P5 – xét duyệt nghỉ phép} (gắn với xếp ca) và \textbf{P6 – đánh giá hiệu suất, tăng lương và thăng chức} (theo bảng chính sách, áp dụng vào hồ sơ nhân viên trên Odoo).
 \end{enumerate}
 
 \section{Nội dung thực hiện}
@@ -178,10 +179,10 @@ Phân tích, thiết kế và triển khai thử nghiệm trên Odoo một hệ 
 
 \section{Đối tượng và phạm vi}
 \begin{itemize}
-\item \textbf{Đối tượng nghiên cứu:} quy trình tuyển dụng, đào tạo, xếp ca, chấm công và theo dõi chi phí nhân công tại cửa hàng TPC.
+\item \textbf{Đối tượng nghiên cứu:} quy trình tuyển dụng, đào tạo, xếp ca, chấm công và theo dõi chi phí nhân công tại cửa hàng TPC; thêm hai quy trình hỗ trợ là xét duyệt nghỉ phép và đánh giá hiệu suất – tăng lương – thăng chức.
 \item \textbf{Phạm vi không gian:} 1 cửa hàng làm mẫu (cửa hàng có dữ liệu trong file Excel, ký hiệu LVS), có thể mở rộng thêm 1 cửa hàng để demo phân quyền theo cửa hàng.
 \item \textbf{Phạm vi dữ liệu:} doanh thu năm 2025 và tháng 1–8/2026; giờ công định mức và thực tế tháng 1–8/2026.
-\item \textbf{Ngoài phạm vi:} tính lương, bảo hiểm; tích hợp trực tiếp POS/SAP (chỉ trao đổi qua file xuất); quản lý kho, khuyến mãi.
+\item \textbf{Ngoài phạm vi:} tính bảng lương hằng tháng, bảo hiểm (P6 chỉ cập nhật mức lương cơ bản và chức danh, không tính lương tháng); tích hợp trực tiếp POS/SAP (chỉ trao đổi qua file xuất); quản lý kho, khuyến mãi.
 \end{itemize}
 
 \section{Phương pháp thực hiện}
@@ -195,7 +196,7 @@ Phân tích, thiết kế và triển khai thử nghiệm trên Odoo một hệ 
 
 \section{Kết quả dự kiến}
 \begin{itemize}
-\item Bộ 8 sơ đồ BPMN (4 AS-IS, 4 TO-BE) kèm bảng vấn đề, bảng giá trị có bằng chứng.
+\item Bộ 10 sơ đồ BPMN (4 AS-IS, 6 TO-BE gồm cả P5 nghỉ phép và P6 tăng lương – thăng chức) kèm bảng vấn đề, bảng giá trị có bằng chứng.
 \item Tài liệu thiết kế logic và vật lý; hệ thống Odoo chạy được với dữ liệu demo.
 \item Add-on \texttt{tpc\_labour\_planning}: dự báo doanh thu, tính giờ công đề xuất, xếp ca theo kỹ năng, báo cáo \%COL ngày, cảnh báo tự động.
 \item Dashboard Power BI cấp khu vực; kết quả mô phỏng tháng 8 trước và sau; phiếu nhận xét của doanh nghiệp; clip demo.
@@ -461,6 +462,16 @@ Cuối tuần, quản lý nhắn nhóm Zalo yêu cầu nhân viên báo lịch r
 Nhân viên chấm công vào/ra (Hình~\ref{fig:p4asis}). Khoảng 22:00, quản lý ca đóng ca trên POS rồi song song lập báo cáo doanh thu, báo cáo tài chính trên Excel, ghi giờ công thực tế vào file (giả định, cần xác nhận) và nhập tồn hàng lên SAP; sau đó gửi email cho quản lý khu vực. Quá trình mất khoảng 30 phút mỗi tối và có thể trễ khi mất mạng hoặc POS lỗi. Quản lý khu vực đối chiếu với report hệ thống, nếu lệch thì gọi hỏi cửa hàng. \%COL tháng chỉ được tổng hợp cuối tháng (sheet \texttt{Store Perfomance}). \textbf{Điểm nghẽn}: nhiều file rời; \%COL không có sẵn hằng ngày nên không kịp điều chỉnh ca của ngày hôm sau.
 \end{landscape}
 
+\subsection{P5 – Xét duyệt nghỉ phép \textnormal{\small(giả định, cần xác nhận)}}
+Nhân viên báo nghỉ với quản lý cửa hàng qua tin nhắn Zalo, gọi điện hoặc nói trực tiếp; quản lý đồng ý bằng lời rồi tự sửa lịch ca và tự tìm người thay. Số ngày phép năm đã dùng và còn lại của nhân viên full-time được phòng Nhân sự theo dõi trên Excel, đối chiếu khi tính lương cuối tháng. \textbf{Điểm nghẽn}: không có lịch sử đơn nghỉ; quản lý không biết nhân viên còn bao nhiêu ngày phép; lịch nghỉ không gắn với lịch ca nên dễ xếp ca trùng ngày nghỉ.
+
+\subsection{P6 – Đánh giá hiệu suất, tăng lương và thăng chức \textnormal{\small(giả định, cần xác nhận)}}
+Cuối năm, quản lý cửa hàng tự chấm nhân viên trên file Excel riêng, gửi đề xuất tăng lương và thăng chức qua email; phòng Nhân sự tổng hợp, tính lương mới bằng tay rồi trình ban điều hành duyệt. Sau khi duyệt, phòng Nhân sự sửa lương trên hợp đồng và báo lại cửa hàng. \textbf{Điểm nghẽn}: tiêu chí và trọng số mỗi cửa hàng hiểu một kiểu; công thức nằm rải rác trong nhiều file nên dễ sai; không kiểm tra được điều kiện thăng chức và lương sàn của chức danh mới; lương mới phải nhập lại vào hệ thống.
+
+\begin{canxacnhan}[Nguồn mô tả P5, P6]
+Hai quy trình này chưa được hỏi trong buổi phỏng vấn sơ bộ nên phần AS-IS trên là \textbf{giả định} của nhóm, chưa vẽ sơ đồ BPMN AS-IS. Nhóm sẽ kiểm chứng bằng các câu 18–21 (Phụ lục A, mục F) trước khi chốt bản v2.
+\end{canxacnhan}
+
 \section{Bảng vấn đề (Problem/Issue)}
 \begin{longtable}{C{0.7cm}L{3.8cm}C{0.8cm}L{4.0cm}L{4.1cm}}
 \caption{Các vấn đề của quy trình hiện tại và bằng chứng}\label{tab:problem}\\
@@ -473,6 +484,8 @@ I4 & Xếp ca theo khung cố định, không theo dự báo doanh thu & P3 & T8
 I5 & Đổi ca qua điện thoại, Zalo, không có lịch sử & P3 & Giả định – cần xác nhận (câu 13) & Khó tìm người thay đủ kỹ năng \\
 I6 & Báo cáo cuối ca nhiều file Excel, gửi email; \%COL chỉ thấy cuối tháng & P4 & ``Khoảng 30 phút'', ``có trễ''; sheet \texttt{Store Perfomance} nhập tay & Phát hiện thừa giờ muộn, không kịp chỉnh ca \\
 I7 & Không dự báo được đợt nghỉ việc (sau Tết) & P1 & Phỏng vấn; T2/2026 giờ công biến động mạnh & Tuyển bù bị động \\
+I8 & Xin nghỉ qua Zalo, điện thoại; không có lịch sử và số dư phép; lịch nghỉ không gắn với lịch ca & P5 & Giả định – cần xác nhận (câu 13, 18–19) & Xếp ca trùng ngày nghỉ, thiếu người đột xuất; tranh chấp số ngày phép \\
+I9 & Đánh giá, tăng lương trên nhiều file Excel; tiêu chí không thống nhất; lương mới nhập lại bằng tay & P6 & Giả định – cần xác nhận (câu 20–21) & Sai sót công thức, chậm áp dụng; khó giải thích với nhân viên \\
 \bottomrule
 \end{longtable}
 
@@ -515,6 +528,24 @@ Thứ Năm hằng tuần, quản lý import Forecast Sales tuần tới từ fil
 Nhân viên check-in/out tại Kiosk (PIN hoặc badge), hệ thống ghi nhận giờ công (Hình~\ref{fig:p4tobe}). Khi đóng ca, quản lý import doanh thu ngày từ báo cáo POS; hệ thống tính Actual WH, \%COL, Productivity. Nếu \%COL vượt ngưỡng, hệ thống gửi cảnh báo cho quản lý cửa hàng và khu vực; quản lý khu vực xem nguyên nhân và yêu cầu điều chỉnh ca ngày tiếp theo (gọi lại P3). Dashboard MTD cập nhật thay cho việc nhập tay sheet \texttt{Store Perfomance}. \textbf{Thay đổi chính}: \%COL có ngay trong đêm thay vì cuối tháng.
 \end{landscape}
 
+\begin{landscape}
+\subsection{P5 – Xét duyệt nghỉ phép trên Odoo Time Off}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{p5_tobe.pdf}
+\caption{P5 – Quy trình xét duyệt nghỉ phép đề xuất (TO-BE)}\label{fig:p5tobe}
+\end{figure}
+Nhân viên gửi đơn nghỉ trên cổng nhân viên, chọn loại nghỉ (phép năm, nghỉ ốm, nghỉ không lương) và khoảng ngày (Hình~\ref{fig:p5tobe}). Hệ thống kiểm tra số dư phép (allocation) và các ca đã công bố trong những ngày xin nghỉ; không đủ số dư thì trả đơn và gợi ý chuyển sang nghỉ không lương. Quản lý cửa hàng xem đơn cùng lịch ca và danh sách người có thể thay rồi duyệt hoặc từ chối kèm lý do. Đơn dài hơn 3 ngày cần phòng Nhân sự duyệt cấp 2. Khi đơn được duyệt, hệ thống trừ số dư phép và loại nhân viên khỏi đề xuất ca (P3); nếu trùng ca đã công bố thì mở yêu cầu tìm người thay cùng kỹ năng. \textbf{Thay đổi chính}: mọi đơn nghỉ có lịch sử và số dư rõ ràng; lịch nghỉ trở thành ràng buộc của xếp ca.
+\end{landscape}
+
+\begin{landscape}
+\subsection{P6 – Đánh giá hiệu suất, tăng lương và thăng chức}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{p6_tobe.pdf}
+\caption{P6 – Quy trình đánh giá hiệu suất, tăng lương và thăng chức đề xuất (TO-BE)}\label{fig:p6tobe}
+\end{figure}
+Tháng 12, hệ thống mở kỳ đánh giá và sinh phiếu cho từng nhân viên (Hình~\ref{fig:p6tobe}). Quản lý cửa hàng chấm 4 tiêu chí (thang 0–100) và đề xuất thăng chức nếu có. Hệ thống áp \emph{một} bảng chính sách chung: tính điểm tổng theo trọng số, xếp loại A/B/C/D, \% tăng theo hiệu suất; người được đề xuất thăng chức chỉ đủ điều kiện khi điểm $\geq 80$, được cộng thêm 10\% và không thấp hơn lương sàn của chức danh mới. Phòng Nhân sự rà soát (sai thì trả về quản lý chỉnh), ban điều hành duyệt tổng quỹ lương. Sau khi duyệt, hệ thống tạo phiên bản lương mới có hiệu lực từ 01/01, đổi chức danh của người được thăng chức, ghi lịch sử vào hồ sơ và báo cho nhân viên. \textbf{Thay đổi chính}: một bộ quy tắc cho mọi cửa hàng; lương mới được tính và áp dụng tự động, không nhập lại.
+\end{landscape}
+
 \section{Bảng giá trị cải tiến (Value)}
 \begin{longtable}{C{0.7cm}L{2.7cm}L{2.5cm}L{2.2cm}L{2.6cm}L{2.4cm}}
 \caption{Giá trị cải tiến và cách đo}\label{tab:value}\\
@@ -527,6 +558,8 @@ V4 & Bổ sung người cho ngày đông & Giờ thiếu T7, CN & Thiếu $\sim$
 V5 & Báo cáo \%COL tức thời (I6) & Thời gian có số \%COL & Cuối tháng & Trong ngày & Demo cron, dashboard \\
 V6 & Đổi ca minh bạch (I5) & Số yêu cầu có lịch sử & 0\% & 100\% & Time Off log \\
 V7 & Chủ động tuyển trước mùa nghỉ (I7) & Số NV tuyển trước tháng 2 & Bị động & Có kế hoạch & Báo cáo nghỉ việc theo tháng \\
+V8 & Nghỉ phép minh bạch, không trùng ca (I8) & \% đơn nghỉ có lịch sử; số ca trùng ngày nghỉ & Chưa đo được & 100\%; 0 ca trùng & Time Off log, báo cáo ca \\
+V9 & Tăng lương nhất quán, nhanh (I9) & Số lỗi tính lương mới; thời gian từ chốt điểm đến áp dụng & Chưa đo được & 0 lỗi; trong 1 ngày & Chạy lại đợt 2025 trên hệ thống, đối chiếu với Excel \\
 \bottomrule
 \end{longtable}
 
@@ -562,6 +595,14 @@ FR19 & Báo cáo ngày: Actual WH, \%COL, Productivity, chênh lệch giờ; lu�
 FR20 & Cron hằng đêm tính báo cáo, gửi cảnh báo khi \%COL vượt ngưỡng & P4 & S \\
 FR21 & In bảng xếp ca tuần (PDF) & P3 & C \\
 FR22 & Kết nối Power BI để xem dashboard khu vực & P4 & S \\
+FR23 & Khai báo loại nghỉ (phép năm, ốm, không lương) và cấp số ngày phép năm cho NV full-time & P5 & M \\
+FR24 & NV gửi đơn nghỉ trên cổng nhân viên, xem số dư phép và trạng thái đơn & P5 & M \\
+FR25 & Duyệt đơn nghỉ: QLCH duyệt cấp 1; đơn trên 3 ngày cần phòng NS duyệt cấp 2; từ chối phải ghi lý do & P5 & M \\
+FR26 & Cảnh báo đơn nghỉ trùng ca đã công bố; loại NV đang nghỉ khỏi đề xuất ca & P5 & S \\
+FR27 & Cấu hình chính sách tăng lương: tiêu chí và trọng số, bảng xếp loại, \% tăng, điều kiện và \% thăng chức, lương sàn theo chức danh & P6 & M \\
+FR28 & QLCH nhập điểm 4 tiêu chí và đề xuất thăng chức; hệ thống tính điểm, xếp loại, lương mới & P6 & M \\
+FR29 & Phòng NS duyệt đợt tăng lương; hệ thống tạo phiên bản lương mới từ ngày hiệu lực, đổi chức danh, ghi lịch sử & P6 & M \\
+FR30 & Import/export bảng đánh giá từ file Excel mẫu; báo cáo quỹ lương trước và sau theo bộ phận & P6 & S \\
 \bottomrule
 \end{longtable}
 
@@ -580,13 +621,13 @@ FR22 & Kết nối Power BI để xem dashboard khu vực & P4 & S \\
 \caption{Các bên liên quan và mối quan tâm}\label{tab:stake}
 \begin{tabularx}{\linewidth}{L{3.3cm}YY}
 \toprule \textbf{Bên liên quan} & \textbf{Vai trò trong hệ thống} & \textbf{Mối quan tâm chính} \\\midrule
-Ban điều hành & Phê duyệt, tài trợ & Chi phí nhân công, đồng bộ chuỗi \\
+Ban điều hành & Phê duyệt, tài trợ; duyệt quỹ lương đợt tăng lương & Chi phí nhân công, đồng bộ chuỗi \\
 Quản lý khu vực & Giám sát, cấu hình định mức & \%COL các cửa hàng, cảnh báo sớm \\
 Quản lý cửa hàng & Người dùng chính & Tuyển nhanh, xếp ca nhanh, ít báo cáo tay \\
 Quản lý ca / Trainer & Đào tạo, điều hành ca & Biết NV nào làm được quầy nào \\
 Nhân viên part-time & Xem ca, học, chấm công & Lịch rõ ràng, đổi ca dễ \\
 Ứng viên & Nộp đơn & Phản hồi nhanh, thủ tục gọn \\
-Phòng Nhân sự – TD & Duyệt hồ sơ, cấp mã & Dữ liệu đầy đủ, không nhập lại \\
+Phòng Nhân sự – TD & Duyệt hồ sơ, cấp mã; duyệt nghỉ dài ngày; rà soát tăng lương & Dữ liệu đầy đủ, không nhập lại; chính sách áp dụng thống nhất \\
 Bộ phận IT & Vận hành hệ thống & Bảo mật, sao lưu, tích hợp \\
 \bottomrule
 \end{tabularx}
@@ -652,8 +693,38 @@ Bộ phận IT & Vận hành hệ thống & Bảo mật, sao lưu, tích hợp \
 \end{tabularx}
 \end{table}
 
+\begin{table}[H]\centering\small
+\caption{Đặc tả UC22 – Duyệt đơn nghỉ phép}\label{tab:uc22}
+\begin{tabularx}{\linewidth}{L{3.2cm}Y}
+\toprule
+\textbf{Tác nhân} & Quản lý cửa hàng (cấp 1), Phòng Nhân sự (cấp 2) \\
+\textbf{Mục tiêu} & Duyệt hoặc từ chối đơn nghỉ mà không để trống ca \\
+\textbf{Tiền điều kiện} & NV đã gửi đơn (UC20); hệ thống đã kiểm tra số dư phép và trùng ca (UC21) \\
+\textbf{Luồng chính} & 1. QLCH mở danh sách ``Chờ duyệt''. 2. Hệ thống hiển thị đơn, số dư phép còn lại, các ca của NV trong những ngày xin nghỉ và người cùng kỹ năng đang rảnh. 3. QLCH bấm ``Duyệt''. 4. Đơn $\leq 3$ ngày: chuyển ``Đã duyệt''; đơn $> 3$ ngày: chuyển sang phòng NS duyệt cấp 2. 5. Hệ thống trừ số dư phép, loại NV khỏi đề xuất ca, gửi thông báo cho NV. \\
+\textbf{Luồng phụ} & 3a. QLCH từ chối: bắt buộc nhập lý do, hệ thống báo NV. 5a. NV có ca đã công bố trong ngày nghỉ: tạo yêu cầu thay ca (UC15) và gợi ý người thay. \\
+\textbf{Hậu điều kiện} & Bản ghi \texttt{hr.leave} ở trạng thái Đã duyệt/Từ chối; số dư phép cập nhật \\
+\textbf{Quy tắc} & BR3: phép năm 12 ngày/năm cho NV full-time đủ 12 tháng (Điều 113 Bộ luật Lao động 2019); BR4: nộp trước Thứ Năm của tuần trước để kịp xếp ca (giả định, cần xác nhận) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Đặc tả UC23–UC25 – Đánh giá hiệu suất, tăng lương và thăng chức}\label{tab:uc23}
+\begin{tabularx}{\linewidth}{L{3.2cm}Y}
+\toprule
+\textbf{Tác nhân} & Quản lý cửa hàng (UC23), Phòng Nhân sự (UC25); hệ thống (UC24) \\
+\textbf{Mục tiêu} & Tính và áp dụng lương mới, chức danh mới theo một chính sách chung \\
+\textbf{Tiền điều kiện} & Chính sách kỳ đánh giá đã cấu hình (FR27); NV có lương hiện tại trên hồ sơ \\
+\textbf{Luồng chính} & 1. QLCH nhập điểm 4 tiêu chí cho từng NV và chọn chức danh đề xuất (nếu có). 2. Hệ thống (UC24) tính điểm tổng $S=\sum w_i s_i$, xếp loại theo ngưỡng, \% tăng $p$. 3. Nếu có đề xuất thăng chức và $S \geq 80$: lương mới $=\max(\text{làm tròn nghìn}(L\times(1+p+10\%)),\ \text{lương sàn chức danh mới})$; ngược lại lương mới $=$ làm tròn nghìn$(L\times(1+p))$. 4. Phòng NS rà soát, ban điều hành duyệt quỹ lương. 5. Phòng NS bấm ``Áp dụng'': hệ thống tạo phiên bản lương mới từ ngày hiệu lực, đổi chức danh, ghi lịch sử vào hồ sơ. \\
+\textbf{Luồng phụ} & 3a. Đề xuất thăng chức nhưng $S < 80$: đánh dấu ``Không đủ điều kiện'', chỉ tăng theo hiệu suất. 4a. Phòng NS thấy sai: trả về QLCH chỉnh. \\
+\textbf{Hậu điều kiện} & Mỗi NV có phiên bản lương mới (\texttt{hr.version}) từ 01/01/2026; người thăng chức có \texttt{job\_id} mới \\
+\textbf{Quy tắc} & BR5: A $\geq 90$: +10\%; B $\geq 80$: +7\%; C $\geq 65$: +4\%; D: 0\%. BR6: lương mới không thấp hơn lương tối thiểu vùng I (5.310.000 đ/tháng, Nghị định 293/2025/NĐ-CP) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \section{Thiết kế logic}
-Sơ đồ lớp (Hình~\ref{fig:class}) gồm các lớp có sẵn trong Odoo được mở rộng thêm field (nền xanh dương) và các lớp mới của add-on (nền xanh lá). Lớp trung tâm là \textbf{LabourDaily}, tổng hợp từ SalesForecast (doanh thu), Shift (giờ đề xuất) và Attendance (giờ thực tế) để tính \%COL, Productivity mỗi ngày. Lớp \textbf{StationSkill} nối P2 với P3: kết quả đào tạo trở thành điều kiện để được xếp vào ca của quầy.
+Sơ đồ lớp (Hình~\ref{fig:class}) gồm các lớp có sẵn trong Odoo được mở rộng thêm field (nền xanh dương) và các lớp mới của add-on (nền xanh lá). Lớp trung tâm là \textbf{LabourDaily}, tổng hợp từ SalesForecast (doanh thu), Shift (giờ đề xuất) và Attendance (giờ thực tế) để tính \%COL, Productivity mỗi ngày. Lớp \textbf{StationSkill} nối P2 với P3: kết quả đào tạo trở thành điều kiện để được xếp vào ca của quầy. Hai quy trình P5, P6 dùng thêm các lớp \textbf{Leave} (đơn nghỉ, là ràng buộc khi đề xuất Shift), \textbf{SalaryPolicy}, \textbf{Appraisal} và \textbf{WageVersion} (mỗi đợt tăng lương là một phiên bản lương của Employee); các lớp này chưa vẽ trong Hình~\ref{fig:class} và được liệt kê ở Bảng~\ref{tab:map}.
 
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{class_diagram.pdf}
@@ -686,12 +757,17 @@ ShiftTemplate & \texttt{tpc.shift.template} (mới) & Ca sáng, chiều, gãy, c
 Shift & \texttt{tpc.shift} (mới) & Calendar view; ràng buộc kỹ năng, trùng ca \\
 LabourDaily & \texttt{tpc.labour.daily} (mới) & Compute \%COL, Productivity; pivot/graph; cron \\
 Đổi ca & \texttt{hr.leave} (loại ``Xin đổi ca'') & Duyệt 1 cấp: QLCH \\
+Nghỉ phép & \texttt{hr.leave}, \texttt{hr.leave.type}, \texttt{hr.leave.allocation} & Loại phép năm, ốm, không lương; duyệt 2 cấp (QLCH, phòng NS) cho đơn trên 3 ngày; ràng buộc khi đề xuất ca \\
+Chính sách tăng lương & \texttt{tpc.salary.policy} (mới) & Trọng số tiêu chí, bảng xếp loại, \% thăng chức, lương sàn chức danh; giai đoạn này nằm ở sheet ``Chính sách'' của file Excel \\
+Đánh giá & \texttt{tpc.appraisal.line} (mới) & Điểm 4 tiêu chí, xếp loại, đề xuất thăng chức, lương mới (compute) \\
+Lương & \texttt{hr.version} (Odoo 19+) hoặc \texttt{hr.contract} (Odoo 17/18) & Mỗi đợt tăng lương là một phiên bản/hợp đồng mới từ ngày hiệu lực, giữ lịch sử lương cũ \\
+Thăng chức & \texttt{hr.employee}: \texttt{job\_id}, \texttt{job\_title} & Ghi lịch sử vào chatter của hồ sơ nhân viên \\
 \bottomrule
 \end{longtable}
 
 \subsection{Ma trận phân quyền}
 \begin{table}[H]\centering\small
-\caption{Ma trận phân quyền (C: tạo, R: đọc, U: sửa, D: xoá; ``own'': chỉ bản ghi của mình; ``store'': chỉ cửa hàng mình)}\label{tab:acl}
+\caption{Ma trận phân quyền (C: tạo, R: đọc, U: sửa, D: xoá; ``own'': chỉ bản ghi của mình; ``store'': chỉ cửa hàng mình; với đơn nghỉ phép, U của QLCH và phòng NS là quyền duyệt cấp 1 và cấp 2; NV chỉ xem kết quả đánh giá của mình sau khi đợt tăng lương được duyệt)}\label{tab:acl}
 \begin{tabular}{lccccc}
 \toprule \textbf{Đối tượng} & \textbf{NV} & \textbf{QL ca/Trainer} & \textbf{QLCH} & \textbf{Phòng NS} & \textbf{QLKV} \\\midrule
 Ứng viên & – & R (store) & CRUD (store) & CRUD & R \\
@@ -703,6 +779,9 @@ Lịch rảnh & CRUD (own) & R (store) & R (store) & – & – \\
 Chấm công & C (own, kiosk) & RU (store) & RU (store) & R & R \\
 Báo cáo ngày & – & R (store) & R (store) & – & R \\
 Định mức cửa hàng & – & – & R & – & CRUD \\
+Đơn nghỉ phép & CR (own) & R (store) & RU (store) & RU & R \\
+Đánh giá hiệu suất & R (own) & – & CRU (store) & RU & R \\
+Lương, chức danh & R (own) & – & R (store) & CRUD & R \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -718,10 +797,11 @@ Báo cáo ngày & – & R (store) & R (store) & – & R \\
 \texttt{hr\_skills} & Kỹ năng quầy & Community \\
 \texttt{website\_slides}, \texttt{survey} & eLearning, bài test & Community \\
 \texttt{hr\_attendance} & Chấm công, Kiosk & Community \\
-\texttt{hr\_holidays} & Nghỉ phép, xin đổi ca & Community \\
+\texttt{hr\_holidays} & Nghỉ phép (duyệt 2 cấp), xin đổi ca & Community \\
+\texttt{hr\_contract} / \texttt{hr.version} & Lương cơ bản theo phiên bản, lịch sử tăng lương (Odoo 19+ đã gộp vào \texttt{hr}) & Community \\
 \texttt{base\_automation} & Quy tắc tự động (nhắc 48 giờ, 14 ngày) & Community \\
 \texttt{tpc\_labour\_planning} & Dự báo, xếp ca, báo cáo \%COL & Tự viết \\
-Planning, Approvals, Studio & Không dùng (thay bằng add-on) & Enterprise \\
+Planning, Approvals, Studio, Appraisals & Không dùng (thay bằng add-on và file Excel chính sách) & Enterprise \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -785,11 +865,37 @@ Script \texttt{odoo/scripts/configure\_hr.py} cấu hình theo thiết kế ở 
 \caption{Loại kỹ năng ``Quầy làm việc'' và cấp độ}\label{fig:od_skill}
 \end{figure}
 
+\section{Chuẩn bị nghỉ phép và đợt tăng lương năm 2025}
+\subsection{Nghỉ phép}
+Module \texttt{hr\_holidays} đã nằm trong danh sách cài đặt (Bảng~\ref{tab:modules}). Cấu hình theo thiết kế P5 (loại nghỉ, cấp phép năm, duyệt 2 cấp cho đơn trên 3 ngày) và ràng buộc với ca làm việc được đưa vào kế hoạch tuần 5–6.
+
+\subsection{Dữ liệu và script đợt tăng lương}
+Để có dữ liệu chạy thử P6, nhóm tạo file \texttt{odoo/data/tang\_luong\_2025.xlsx} bằng script \texttt{odoo/scripts/gen\_tang\_luong.py}. File gồm 3 sheet: \emph{Chính sách} (tham số, trọng số, bảng xếp loại, điều kiện thăng chức, lương sàn 19 chức danh), \emph{Tăng lương} (25 nhân viên; chữ xanh là ô nhập, các cột khác là công thức) và \emph{Tổng hợp} (theo bộ phận, theo xếp loại, thăng chức). Tên nhân viên lấy từ bản sao lưu CSDL; \textbf{lương và điểm là số giả lập}, không phải lương thật của doanh nghiệp.
+
+Script \texttt{odoo/scripts/import\_tang\_luong.py} đọc file, tính lại lương mới theo đúng quy tắc của công thức Excel rồi ghi vào Odoo qua XML-RPC: Odoo 19 trở lên tạo phiên bản lương (\texttt{hr.version}) từ 01/01/2026, Odoo 17/18 tạo hợp đồng cũ (đã kết thúc) và hợp đồng mới; người được thăng chức được đổi chức danh; mỗi nhân viên có một ghi chú lịch sử trên hồ sơ. Chạy lại script chỉ cập nhật số liệu, không tạo trùng bản ghi.
+
+\begin{table}[H]\centering\small
+\caption{Kết quả tính đợt tăng lương 2025 (chế độ chạy thử \texttt{-{}-dry-run}, dữ liệu giả lập)}\label{tab:tangluong}
+\begin{tabularx}{\linewidth}{L{4.2cm}Y}
+\toprule \textbf{Chỉ tiêu} & \textbf{Kết quả} \\\midrule
+Số nhân viên & 25, hiệu lực 01/01/2026 \\
+Phân bố xếp loại & A (Xuất sắc, +10\%): 4; B (Tốt, +7\%): 9; C (Đạt, +4\%): 9; D (Chưa đạt, 0\%): 3 \\
+Thăng chức & 4 đề xuất, 3 được duyệt: Lý Phương Thảo → Tổ trưởng phục vụ (+31,3\%, nâng lên lương sàn); Đinh Lan Anh → Trưởng nhóm thu ngân (+23,9\%, nâng lên lương sàn); Mai Thanh Tùng → Giám sát ca (+17,0\%). Trương Thảo Vy xếp loại C (73,8 điểm) nên không đủ điều kiện, chỉ tăng 4\% \\
+Quỹ lương tháng & 216.600.000 đ → 231.845.000 đ (+7,04\%), tức chi phí tăng thêm khoảng 182,9 triệu đ/năm \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{canxacnhan}[Trạng thái nạp dữ liệu]
+Bảng~\ref{tab:tangluong} là kết quả của lần chạy thử (không ghi vào Odoo). Lần nạp thật vào CSDL \texttt{major-project-mis} (Odoo 20) chưa thành công vì tài khoản đăng nhập không đúng; nhóm cần cung cấp tài khoản quản trị rồi chạy lại script, sau đó chụp màn hình phiên bản lương và chức danh mới để đưa vào báo cáo.
+\end{canxacnhan}
+
 \section{Đánh giá giai đoạn và kế hoạch tuần 5–6}
 \subsection{Đã làm được}
 \begin{itemize}
 \item Có số liệu định lượng chắc chắn cho vấn đề trung tâm (I4): giờ công thừa ngày vắng, thiếu ngày đông, \%COL vượt mục tiêu 6/8 tháng.
-\item Bộ 9 sơ đồ BPMN (1 tổng quát, 4 AS-IS, 4 TO-BE), bảng vấn đề, bảng giá trị, 22 yêu cầu chức năng, use case, 4 đặc tả, sơ đồ lớp, thiết kế vật lý.
+\item Bộ 11 sơ đồ BPMN (1 tổng quát, 4 AS-IS, 6 TO-BE), bảng vấn đề, bảng giá trị, 30 yêu cầu chức năng, use case, 6 đặc tả, sơ đồ lớp, thiết kế vật lý.
+\item Thiết kế P5 (nghỉ phép) và P6 (tăng lương, thăng chức); file chính sách và dữ liệu đợt tăng lương 2025, script nạp vào Odoo đã chạy thử đúng.
 \item Odoo 18 chạy ổn định, 10 module HR đã cài và cấu hình đúng quy trình TO-BE.
 \end{itemize}
 \subsection{Hạn chế và việc cần làm ngay}
@@ -797,10 +903,11 @@ Script \texttt{odoo/scripts/configure\_hr.py} cấu hình theo thiết kế ở 
 \item P3, phần ghi giờ công của P4 đang là giả định → \textbf{phỏng vấn chính thức}, cập nhật sơ đồ lên v2.
 \item Chưa có số người tối thiểu mỗi quầy → chưa tính được tiết kiệm thật.
 \item Chưa có số liệu nghỉ việc 12 tháng → xin thêm dữ liệu (Phụ lục A, mục 2.2).
+\item AS-IS của P5, P6 là giả định → hỏi câu 18–21; lương, điểm đánh giá đang là số giả lập.
 \end{itemize}
 \subsection{Kế hoạch tuần 5–6}
 \begin{itemize}
-\item Tuần 5: code add-on MVP (model định mức, Forecast, tính giờ đề xuất, ca, báo cáo ngày); cấu hình eLearning, Survey, Attendances.
+\item Tuần 5: code add-on MVP (model định mức, Forecast, tính giờ đề xuất, ca, báo cáo ngày); cấu hình eLearning, Survey, Attendances; cấu hình Time Off (loại nghỉ, cấp phép, duyệt 2 cấp); nạp đợt tăng lương 2025 vào Odoo.
 \item Tuần 6: báo cáo giữa kỳ (slide và demo MVP); triển khai lên máy chủ có tên miền.
 \end{itemize}
 
@@ -854,6 +961,13 @@ Script \texttt{odoo/scripts/configure\_hr.py} cấu hình theo thiết kế ở 
 \begin{enumerate}[resume]
 \item Nếu có hệ thống tự gợi ý số giờ ca theo dự báo doanh thu, chú có dùng không? Cần hiện những gì?
 \end{enumerate}
+\textbf{F. Nghỉ phép, tăng lương và thăng chức}
+\begin{enumerate}[resume]
+\item Nhân viên xin nghỉ phép qua kênh nào, báo trước bao lâu? Ai duyệt, có cần phòng Nhân sự duyệt không?
+\item Số ngày phép năm đã dùng và còn lại được theo dõi ở đâu? Part-time có phép năm không?
+\item Cửa hàng đánh giá nhân viên mấy lần một năm, theo những tiêu chí nào? Kết quả có dùng để tăng lương không?
+\item Ai đề xuất và ai duyệt tăng lương, thăng chức? Lương mới được áp dụng từ khi nào và cập nhật vào hệ thống bằng cách nào?
+\end{enumerate}
 
 \textbf{Dữ liệu, biểu mẫu xin thêm}: bảng xếp ca mẫu 1–2 tuần (che tên); training plan hoặc checklist theo quầy; mẫu tin tuyển dụng, mẫu đơn ứng tuyển; số người nghỉ việc và tuyển mới theo tháng; danh sách quầy và số người tối thiểu.
 
@@ -890,6 +1004,7 @@ Xác nhận của người được phỏng vấn & \\[1.2cm]\hline
 \begin{itemize}
 \item \textbf{Mã nguồn hình vẽ}: tất cả sơ đồ BPMN, UML, biểu đồ trong báo cáo được sinh từ script Python trong thư mục \texttt{scripts/} (\texttt{bpmn.py} là thư viện vẽ BPMN nhóm tự viết; \texttt{fig\_p1.py} … \texttt{fig\_p4.py}, \texttt{fig\_uml.py}, \texttt{charts.py}). Chạy lại script sẽ ra đúng hình, có thể theo dõi phiên bản trên GitHub.
 \item \textbf{Môi trường Odoo}: \texttt{odoo/docker-compose.yml}, \texttt{odoo/scripts/setup\_db.py}, \texttt{configure\_hr.py}, \texttt{screenshots.py}.
+\item \textbf{Đợt tăng lương 2025}: script tạo dữ liệu \texttt{gen\_tang\_luong.py} và script nạp vào Odoo \texttt{import\_tang\_luong.py} (thư mục \texttt{odoo/scripts/}); sơ đồ P5, P6 sinh từ \texttt{scripts/fig\_p5\_p6.py}.
 \item \textbf{Biên bản họp nhóm hằng tuần}: \todo{nhóm bổ sung: ngày, người tham gia, việc đã làm, việc tuần sau}.
 \item \textbf{File ghi âm phỏng vấn} và bản gỡ băng: \todo{đường dẫn Drive}.
 \item \textbf{Phạm vi sử dụng công cụ AI}: \todo{nhóm ghi rõ phần nào có dùng AI hỗ trợ (VD: gợi ý code vẽ hình, soát chính tả) và phần nào nhóm tự thực hiện}.

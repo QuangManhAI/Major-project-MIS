@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Khung ca mẫu (giả định của nhóm – cần cửa hàng xác nhận ca thật). Tỷ trọng = phần giờ công của ngày. -->
+    <record id="tmpl_service_lunch" model="tpc.shift.template">
+        <field name="name">Phục vụ trưa</field><field name="station_id" ref="station_service"/>
+        <field name="hour_from">10</field><field name="hour_to">14</field><field name="is_peak" eval="True"/>
+        <field name="weight">3</field><field name="min_staff">1</field>
+    </record>
+    <record id="tmpl_service_evening" model="tpc.shift.template">
+        <field name="name">Phục vụ tối</field><field name="station_id" ref="station_service"/>
+        <field name="hour_from">17</field><field name="hour_to">22</field><field name="is_peak" eval="True"/>
+        <field name="weight">4</field><field name="min_staff">1</field>
+    </record>
+    <record id="tmpl_cashier_day" model="tpc.shift.template">
+        <field name="name">Thu ngân ca ngày</field><field name="station_id" ref="station_cashier"/>
+        <field name="hour_from">9</field><field name="hour_to">15</field>
+        <field name="weight">1</field><field name="min_staff">1</field>
+    </record>
+    <record id="tmpl_cashier_evening" model="tpc.shift.template">
+        <field name="name">Thu ngân ca tối</field><field name="station_id" ref="station_cashier"/>
+        <field name="hour_from">15</field><field name="hour_to">22</field>
+        <field name="weight">1</field><field name="min_staff">1</field>
+    </record>
+    <record id="tmpl_makeline_lunch" model="tpc.shift.template">
+        <field name="name">Make line trưa</field><field name="station_id" ref="station_makeline"/>
+        <field name="hour_from">10</field><field name="hour_to">14</field><field name="is_peak" eval="True"/>
+        <field name="weight">2</field><field name="min_staff">1</field>
+    </record>
+    <record id="tmpl_makeline_evening" model="tpc.shift.template">
+        <field name="name">Make line tối</field><field name="station_id" ref="station_makeline"/>
+        <field name="hour_from">17</field><field name="hour_to">22</field><field name="is_peak" eval="True"/>
+        <field name="weight">2</field><field name="min_staff">1</field>
+    </record>
+    <record id="tmpl_cutpack_evening" model="tpc.shift.template">
+        <field name="name">Cut &amp; Pack tối</field><field name="station_id" ref="station_cutpack"/>
+        <field name="hour_from">17</field><field name="hour_to">22</field>
+        <field name="weight">1</field><field name="min_staff">1</field>
+    </record>
+    <record id="tmpl_delivery_evening" model="tpc.shift.template">
+        <field name="name">Giao hàng tối</field><field name="station_id" ref="station_delivery"/>
+        <field name="hour_from">16</field><field name="hour_to">22</field>
+        <field name="weight">1</field><field name="min_staff">1</field>
+    </record>
+</odoo>

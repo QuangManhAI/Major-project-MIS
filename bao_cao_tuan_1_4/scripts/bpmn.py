@@ -30,6 +30,24 @@ START_EDGE = "#2e7d32"
 END_EDGE = "#b71c1c"
 LANE_HEAD = "#f2f3f5"
 POOL_HEAD = "#dfe3e8"
+START_FILL = "#f1f8f1"
+END_FILL = "#fbeeee"
+TASK_EDGE = {}             # fill -> màu viền riêng (mặc định viền INK)
+
+
+def use_team_style():
+    """Đổi sang bảng ký hiệu của nhóm (Hình 2.1 báo cáo Nhóm 7, vẽ bằng draw.io):
+    nền trắng, event/gateway trắng đen, font Times New Roman; chỉ 2 màu quy ước:
+    đỏ = bước gây tắc nghẽn (AS-IS), xanh lá = bước do hệ thống thực hiện (TO-BE)."""
+    global INK, MUTED, TASK_FILL, SYS_FILL, PAIN_FILL, GW_FILL, START_EDGE, END_EDGE
+    global LANE_HEAD, POOL_HEAD, START_FILL, END_FILL, TASK_EDGE
+    INK, MUTED = "#000000", "#333333"
+    TASK_FILL, GW_FILL, LANE_HEAD, POOL_HEAD = "#ffffff", "#ffffff", "#ffffff", "#ffffff"
+    SYS_FILL, PAIN_FILL = "#d5e8d4", "#f8cecc"
+    TASK_EDGE = {SYS_FILL: "#82b366", PAIN_FILL: "#b85450"}
+    START_EDGE = END_EDGE = INK
+    START_FILL = END_FILL = "#ffffff"
+    plt.rcParams["font.family"] = ["Times New Roman", "DejaVu Serif"]
 
 TW, TH = 104, 58      # kích thước task
 R = 15                # bán kính event
@@ -284,7 +302,7 @@ class Diagram:
         fill = e["fill"] or TASK_FILL
         ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h,
                                     boxstyle="round,pad=0,rounding_size=7",
-                                    fc=fill, ec=INK, lw=1.0, zorder=2))
+                                    fc=fill, ec=TASK_EDGE.get(fill, INK), lw=1.0, zorder=2))
         has_icon = e["ttype"] is not None
         ty = y + (2 if has_icon else 0) - (4 if (e["sub"] or e["loop"] or e["multi"]) else 0)
         ax.text(x + (3 if has_icon else 0), ty, e["text"], ha="center", va="center",
@@ -368,9 +386,9 @@ class Diagram:
         ax = self.ax
         x, y = e["x"], e["y"]
         if e["pos"] == "start":
-            ax.add_patch(Circle((x, y), R, fc="#f1f8f1", ec=START_EDGE, lw=1.2, zorder=2))
+            ax.add_patch(Circle((x, y), R, fc=START_FILL, ec=START_EDGE, lw=1.2, zorder=2))
         elif e["pos"] == "end":
-            ax.add_patch(Circle((x, y), R, fc="#fbeeee", ec=END_EDGE, lw=2.8, zorder=2))
+            ax.add_patch(Circle((x, y), R, fc=END_FILL, ec=END_EDGE, lw=2.8, zorder=2))
         else:
             ax.add_patch(Circle((x, y), R, fc="white", ec=INK, lw=0.9, zorder=2))
             ax.add_patch(Circle((x, y), R - 3, fc="none", ec=INK, lw=0.9, zorder=2.1))

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="cron_daily_col" model="ir.cron">
+        <field name="name">TPC: Báo cáo %COL hằng ngày và cảnh báo</field>
+        <field name="model_id" ref="model_tpc_sales_forecast"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_daily_col()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <!-- 23:00 giờ Việt Nam = 16:00 UTC -->
+        <field name="nextcall" eval="(DateTime.now().replace(hour=16, minute=0, second=0)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

@@ -1,3 +1,18 @@
 *.xlsx
 /.venv
 /tpc_hr_2026-11-08_15-42-42
+# Python cache, log biên dịch LaTeX, cấu hình công cụ AI cá nhân
+__pycache__/
+*.pyc
+bao_cao_tuan_1_4/main.log
+/.agent/
+/.agents/
+/.claude/
+/.codex/
+/.gemini/
+/.impeccable/
+
+# File Excel nhóm tự tạo (dữ liệu giả) được phép commit; file dữ liệu doanh nghiệp vẫn bị chặn bởi *.xlsx
+!odoo/online/import/*.xlsx
+!odoo/online/mau_nhap_du_bao_online.xlsx
+!odoo/data/mau_nhap_du_bao_tpc.xlsx
