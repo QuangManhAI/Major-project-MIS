@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===== Lương sàn và bậc trên vị trí công việc ===== -->
+    <record id="field_hr_job_x_luong_san" model="ir.model.fields">
+        <field name="name">x_luong_san</field>
+        <field name="model_id" ref="hr.model_hr_job"/>
+        <field name="ttype">float</field>
+        <field name="field_description">Lương sàn (đ/tháng)</field>
+    </record>
+    <record id="field_hr_job_x_bac" model="ir.model.fields">
+        <field name="name">x_bac</field>
+        <field name="model_id" ref="hr.model_hr_job"/>
+        <field name="ttype">integer</field>
+        <field name="field_description">Bậc</field>
+    </record>
+
+    <!-- ===== Bốn ô điểm trên phiếu đánh giá (thang 0–100) ===== -->
+    <record id="field_hr_appraisal_x_diem_chuyen_can" model="ir.model.fields">
+        <field name="name">x_diem_chuyen_can</field>
+        <field name="model_id" ref="hr_appraisal.model_hr_appraisal"/>
+        <field name="ttype">float</field>
+        <field name="field_description">Chuyên cần &amp; đúng giờ (25%)</field>
+    </record>
+    <record id="field_hr_appraisal_x_diem_chat_luong" model="ir.model.fields">
+        <field name="name">x_diem_chat_luong</field>
+        <field name="model_id" ref="hr_appraisal.model_hr_appraisal"/>
+        <field name="ttype">float</field>
+        <field name="field_description">Chất lượng công việc / audit (30%)</field>
+    </record>
+    <record id="field_hr_appraisal_x_diem_phuc_vu" model="ir.model.fields">
+        <field name="name">x_diem_phuc_vu</field>
+        <field name="model_id" ref="hr_appraisal.model_hr_appraisal"/>
+        <field name="ttype">float</field>
+        <field name="field_description">Phục vụ khách hàng / khiếu nại (20%)</field>
+    </record>
+    <record id="field_hr_appraisal_x_diem_thai_do" model="ir.model.fields">
+        <field name="name">x_diem_thai_do</field>
+        <field name="model_id" ref="hr_appraisal.model_hr_appraisal"/>
+        <field name="ttype">float</field>
+        <field name="field_description">Thái độ &amp; làm việc nhóm (25%)</field>
+    </record>
+    <record id="field_hr_appraisal_x_job_de_xuat_id" model="ir.model.fields">
+        <field name="name">x_job_de_xuat_id</field>
+        <field name="model_id" ref="hr_appraisal.model_hr_appraisal"/>
+        <field name="ttype">many2one</field>
+        <field name="relation">hr.job</field>
+        <field name="on_delete">set null</field>
+        <field name="field_description">Đề xuất thăng chức lên</field>
+    </record>
+    <record id="field_hr_appraisal_x_luong_hien_tai" model="ir.model.fields">
+        <field name="name">x_luong_hien_tai</field>
+        <field name="model_id" ref="hr_appraisal.model_hr_appraisal"/>
+        <field name="ttype">float</field>
+        <field name="field_description">Lương hiện tại (đ/tháng)</field>
+        <field name="depends">employee_id</field>
+        <field name="compute">for record in self:
+    record['x_luong_hien_tai'] = record.employee_id.wage or 0.0</field>
+        <field name="store" eval="True"/>
+        <field name="readonly" eval="False"/>
+    </record>
+
+    <!-- ===== Kết quả tính theo bảng chính sách chung ===== -->
+    <record id="field_hr_appraisal_x_diem_tong" model="ir.model.fields">
+        <field name="name">x_diem_tong</field>
+        <field name="model_id" ref="hr_appraisal.model_hr_appraisal"/>
+        <field name="ttype">float</field>
+        <field name="field_description">Điểm tổng</field>
+        <field name="depends">x_diem_chuyen_can,x_diem_chat_luong,x_diem_phuc_vu,x_diem_thai_do</field>
+        <field name="compute">for record in self:
+    record['x_diem_tong'] = round(0.25 * (record.x_diem_chuyen_can or 0) + 0.30 * (record.x_diem_chat_luong or 0)
+                                  + 0.20 * (record.x_diem_phuc_vu or 0) + 0.25 * (record.x_diem_thai_do or 0), 1)</field>
+        <field name="store" eval="True"/>
+        <field name="readonly" eval="True"/>
+    </record>
+    <record id="field_hr_appraisal_x_xep_loai" model="ir.model.fields">
+        <field name="name">x_xep_loai</field>
+        <field name="model_id" ref="hr_appraisal.model_hr_appraisal"/>
+        <field name="ttype">char</field>
+        <field name="field_description">Xếp loại</field>
+        <field name="depends">x_diem_tong</field>
+        <field name="compute">for record in self:
+    s = record.x_diem_tong or 0
+    record['x_xep_loai'] = 'A' if s &gt;= 90 else 'B' if s &gt;= 80 else 'C' if s &gt;= 65 else 'D'</field>
+        <field name="store" eval="True"/>
+        <field name="readonly" eval="True"/>
+    </record>
+    <record id="field_hr_appraisal_x_duoc_thang_chuc" model="ir.model.fields">
+        <field name="name">x_duoc_thang_chuc</field>
+        <field name="model_id" ref="hr_appraisal.model_hr_appraisal"/>
+        <field name="ttype">boolean</field>
+        <field name="field_description">Được thăng chức</field>
+        <field name="depends">x_job_de_xuat_id,x_diem_tong</field>
+        <field name="compute">for record in self:
+    record['x_duoc_thang_chuc'] = bool(record.x_job_de_xuat_id) and (record.x_diem_tong or 0) &gt;= 80</field>
+        <field name="store" eval="True"/>
+        <field name="readonly" eval="True"/>
+    </record>
+    <record id="field_hr_appraisal_x_ty_le_tang" model="ir.model.fields">
+        <field name="name">x_ty_le_tang</field>
+        <field name="model_id" ref="hr_appraisal.model_hr_appraisal"/>
+        <field name="ttype">float</field>
+        <field name="field_description">Tổng % tăng</field>
+        <field name="depends">x_xep_loai,x_duoc_thang_chuc</field>
+        <field name="compute">for record in self:
+    pct = {'A': 0.10, 'B': 0.07, 'C': 0.04}.get(record.x_xep_loai, 0.0)
+    record['x_ty_le_tang'] = pct + (0.10 if record.x_duoc_thang_chuc else 0.0)</field>
+        <field name="store" eval="True"/>
+        <field name="readonly" eval="True"/>
+    </record>
+    <record id="field_hr_appraisal_x_luong_de_xuat" model="ir.model.fields">
+        <field name="name">x_luong_de_xuat</field>
+        <field name="model_id" ref="hr_appraisal.model_hr_appraisal"/>
+        <field name="ttype">float</field>
+        <field name="field_description">Lương đề xuất (đ/tháng)</field>
+        <field name="depends">x_luong_hien_tai,x_ty_le_tang,x_duoc_thang_chuc,x_job_de_xuat_id.x_luong_san</field>
+        <field name="compute">for record in self:
+    old = record.x_luong_hien_tai or 0.0
+    new = round(old * (1 + (record.x_ty_le_tang or 0)) / 1000.0) * 1000.0
+    if record.x_duoc_thang_chuc:
+        new = max(new, record.x_job_de_xuat_id.x_luong_san or 0.0)
+    record['x_luong_de_xuat'] = max(new, 5310000.0) if old else 0.0</field>
+        <field name="store" eval="True"/>
+        <field name="readonly" eval="True"/>
+    </record>
+    <record id="field_hr_appraisal_x_chi_phi_tang_nam" model="ir.model.fields">
+        <field name="name">x_chi_phi_tang_nam</field>
+        <field name="model_id" ref="hr_appraisal.model_hr_appraisal"/>
+        <field name="ttype">float</field>
+        <field name="field_description">Chi phí tăng thêm cả năm, gồm BH doanh nghiệp 23,5% (đ)</field>
+        <field name="depends">x_luong_hien_tai,x_luong_de_xuat</field>
+        <field name="compute">for record in self:
+    diff = (record.x_luong_de_xuat or 0) - (record.x_luong_hien_tai or 0)
+    record['x_chi_phi_tang_nam'] = round(diff * 12 * 1.235) if record.x_luong_de_xuat else 0.0</field>
+        <field name="store" eval="True"/>
+        <field name="readonly" eval="True"/>
+    </record>
+    <record id="field_hr_appraisal_x_hop_dong_moi" model="ir.model.fields">
+        <field name="name">x_hop_dong_moi</field>
+        <field name="model_id" ref="hr_appraisal.model_hr_appraisal"/>
+        <field name="ttype">boolean</field>
+        <field name="field_description">Đã tạo hợp đồng lương mới</field>
+    </record>
+</odoo>

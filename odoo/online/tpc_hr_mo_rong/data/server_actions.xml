@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- P6: đóng hợp đồng cũ 31/12, tạo hợp đồng (phiên bản) mới từ 01/01 với lương đề xuất -->
+    <record id="action_tao_hop_dong_moi" model="ir.actions.server">
+        <field name="name">Tạo hợp đồng lương mới</field>
+        <field name="model_id" ref="hr_appraisal.model_hr_appraisal"/>
+        <field name="binding_model_id" ref="hr_appraisal.model_hr_appraisal"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">done = 0
+for rec in records:
+    if rec.state != '3_done':
+        raise UserError('Phiếu của %s chưa hoàn tất.' % rec.employee_id.name)
+    if rec.x_hop_dong_moi or not rec.x_luong_de_xuat:
+        continue
+    emp = rec.employee_id
+    start = datetime.date((rec.date_close or datetime.date.today()).year + 1, 1, 1)
+    vals = {'wage': rec.x_luong_de_xuat}
+    if rec.x_duoc_thang_chuc:
+        vals.update({'job_id': rec.x_job_de_xuat_id.id, 'job_title': rec.x_job_de_xuat_id.name})
+    current = emp.version_id
+    if current.date_version and current.date_version &gt;= start:
+        current.write(vals)
+    else:
+        vals['date_version'] = start
+        current.copy(vals)
+    rec.write({'x_hop_dong_moi': True})
+    rec.message_post(body='Đã tạo hợp đồng lương mới %s đ/tháng từ %s.' % ('{:,.0f}'.format(rec.x_luong_de_xuat).replace(',', '.'), start.strftime('%d/%m/%Y')))
+    done += 1
+action = {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {
+    'title': 'Đã tạo %s hợp đồng lương mới' % done, 'type': 'success', 'sticky': False,
+    'message': 'Kiểm tra trong hồ sơ nhân viên → tab Hợp đồng.'}}</field>
+    </record>
+
+    <!-- P7: tính %COL thực tế từ sổ cái và cập nhật lương bình quân một giờ cho P4 -->
+    <record id="action_tinh_col_thuc_te" model="ir.actions.server">
+        <field name="name">Tính %COL thực tế</field>
+        <field name="model_id" ref="model_x_tpc_col_doi_chieu"/>
+        <field name="binding_model_id" ref="model_x_tpc_col_doi_chieu"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">for rec in records:
+    first = rec.x_thang.replace(day=1)
+    nxt = (first + datetime.timedelta(days=32)).replace(day=1)
+    company = rec.x_company_id
+    lines = env['account.move.line'].sudo().search([
+        ('company_id', '=', company.id), ('parent_state', '=', 'posted'),
+        ('account_id.code', '=like', '622%'), ('date', '&gt;=', first), ('date', '&lt;', nxt)])
+    cost = sum(lines.mapped('balance'))
+    days = env['x_tpc_forecast'].sudo().search([
+        ('x_company_id', '=', company.id), ('x_date', '&gt;=', first), ('x_date', '&lt;', nxt)])
+    sales = sum(days.mapped('x_actual_sales'))
+    hours = sum(days.mapped('x_actual_hours'))
+    planned = sum(days.mapped('x_labour_cost'))
+    rec.write({'x_chi_phi': cost, 'x_doanh_thu': sales, 'x_gio_cong': hours,
+               'x_col_uoc_tinh': (planned / sales) if sales else 0.0})
+    if rec.x_vuot_nguong:
+        user = company.x_tpc_store_manager_id or env.user
+        rec.activity_schedule('mail.mail_activity_data_todo', user_id=user.id,
+            summary='%COL thực tế lệch ước tính quá 1 điểm',
+            note='%%COL sổ cái %.2f%% so với ước tính %.2f%%. Xem lại định mức xếp ca.'
+                 % (rec.x_col_thuc_te * 100, rec.x_col_uoc_tinh * 100))</field>
+    </record>
+
+    <!-- P7 → P4: áp lương bình quân một giờ (gồm BH) cho dự báo các ngày tới; bấm chủ động vì sẽ tính lại %COL ước tính -->
+    <record id="action_ap_luong_bq_gio" model="ir.actions.server">
+        <field name="name">Áp lương BQ/giờ cho P4</field>
+        <field name="model_id" ref="model_x_tpc_col_doi_chieu"/>
+        <field name="binding_model_id" ref="model_x_tpc_col_doi_chieu"/>
+        <field name="binding_view_types">form</field>
+        <field name="state">code</field>
+        <field name="code">rec = records[:1]
+if not rec.x_luong_bq_gio:
+    raise UserError('Bấm "Tính %COL thực tế" trước.')
+rec.x_company_id.sudo().write({'x_tpc_avg_wage_hour': rec.x_luong_bq_gio})
+rec.message_post(body='Đã áp lương bình quân %s đ/giờ cho P4.' % '{:,.0f}'.format(rec.x_luong_bq_gio).replace(',', '.'))</field>
+    </record>
+</odoo>
