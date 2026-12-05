@@ -5,6 +5,8 @@ shape mxgraph.bpmn.*; sequence/message flow/association -> edge có điểm gấ
 """
 import xml.etree.ElementTree as ET
 
+import bpmn  # màu nền/viền lấy theo style đang dùng (mặc định hoặc use_team_style)
+
 TASK_MARK = {None: "abstract", "user": "user", "manual": "manual", "service": "service",
              "send": "send", "receive": "receive", "script": "script", "rule": "businessRule"}
 GW_TYPE = {"x": "exclusive", "+": "parallel", "o": "inclusive", "event": "eventBased"}
@@ -51,13 +53,13 @@ def to_drawio(d, path, name="BPMN"):
             _, pname, y0, total, lanes = it
             pid = nid("pool")
             cell(pid, pname, "swimlane;html=1;horizontal=0;startSize=%d;fontStyle=1;fontSize=12;"
-                 "fillColor=#dfe3e8;swimlaneFillColor=#ffffff;" % HEAD, "1", 0, y0, d.W, total)
+                 f"fillColor={bpmn.POOL_HEAD};swimlaneFillColor=#ffffff;" % HEAD, "1", 0, y0, d.W, total)
             pool_cells[pname] = (pid, y0, total)
             y = y0
             for key, label, h in lanes:
                 lid = nid("lane")
                 cell(lid, lab(label), "swimlane;html=1;horizontal=0;startSize=%d;fontStyle=0;fontSize=11;"
-                     "fillColor=#f2f3f5;swimlaneFillColor=#ffffff;" % HEAD, pid, HEAD, y - y0, d.W - HEAD, h)
+                     f"fillColor={bpmn.LANE_HEAD};swimlaneFillColor=#ffffff;" % HEAD, pid, HEAD, y - y0, d.W - HEAD, h)
                 lane_cells.append((lid, HEAD, y, d.W - HEAD, h))
                 y += h
         elif it[0] == "blackbox":
@@ -88,7 +90,9 @@ def to_drawio(d, path, name="BPMN"):
         ids[key] = cid
         if k == "task":
             st = ("shape=mxgraph.bpmn.task;whiteSpace=wrap;html=1;rectStyle=rounded;size=10;fontSize=10;"
-                  f"taskMarker={TASK_MARK[e['ttype']]};fillColor={e['fill'] or '#eef4fb'};")
+                  f"taskMarker={TASK_MARK[e['ttype']]};fillColor={e['fill'] or bpmn.TASK_FILL};")
+            if e["fill"] in bpmn.TASK_EDGE:
+                st += f"strokeColor={bpmn.TASK_EDGE[e['fill']]};"
             if e["loop"]:
                 st += "isLoopStandard=1;"
             if e["multi"]:
@@ -103,8 +107,8 @@ def to_drawio(d, path, name="BPMN"):
             sym = e["trig"] or "general"
             if e["pos"] == "end" and sym == "message":
                 sym = "message"
-            fill = {"start": "#f1f8f1", "end": "#fbeeee"}.get(e["pos"], "#ffffff")
-            stroke = {"start": "#2e7d32", "end": "#b71c1c"}.get(e["pos"], "#000000")
+            fill = {"start": bpmn.START_FILL, "end": bpmn.END_FILL}.get(e["pos"], "#ffffff")
+            stroke = {"start": bpmn.START_EDGE, "end": bpmn.END_EDGE}.get(e["pos"], "#000000")
             lp = {"b": "verticalLabelPosition=bottom;verticalAlign=top;",
                   "t": "verticalLabelPosition=top;verticalAlign=bottom;",
                   "r": "labelPosition=right;align=left;", "l": "labelPosition=left;align=right;"}[e["lpos"]]
@@ -116,7 +120,7 @@ def to_drawio(d, path, name="BPMN"):
                  "verticalLabelPosition=top;verticalAlign=bottom;" if e["lpos"] in ("t", "tl", "tr") else \
                  "labelPosition=right;align=left;"
             st = (f"shape=mxgraph.bpmn.gateway2;html=1;perimeter=rhombusPerimeter;outline=none;symbol=none;"
-                  f"gwType={GW_TYPE[e['gtype']]};fillColor=#fff6dc;fontSize=9;" + lp)
+                  f"gwType={GW_TYPE[e['gtype']]};fillColor={bpmn.GW_FILL};fontSize=9;" + lp)
             cell(cid, lab(e["label"]), st, parent, rx, ry, w, h)
         elif k == "data":
             st = ("shape=mxgraph.bpmn.data;html=1;size=8;labelPosition=center;verticalLabelPosition=bottom;"

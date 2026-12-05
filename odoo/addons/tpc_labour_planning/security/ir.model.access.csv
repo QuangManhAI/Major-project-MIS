@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_forecast_manager,forecast manager,model_tpc_sales_forecast,group_tpc_store_manager,1,1,1,1
+access_template_employee,template employee,model_tpc_shift_template,group_tpc_employee,1,0,0,0
+access_template_area,template area,model_tpc_shift_template,group_tpc_area_manager,1,1,1,1
+access_shift_employee,shift employee,model_tpc_shift,group_tpc_employee,1,0,0,0
+access_shift_manager,shift manager,model_tpc_shift,group_tpc_store_manager,1,1,1,1
+access_availability_employee,availability employee,model_tpc_availability,group_tpc_employee,1,1,1,1
+access_report_manager,report manager,model_tpc_labour_report,group_tpc_store_manager,1,0,0,0
+access_forecast_import,forecast import,model_tpc_forecast_import,group_tpc_store_manager,1,1,1,1
+access_shift_generate,shift generate,model_tpc_shift_generate,group_tpc_store_manager,1,1,1,1

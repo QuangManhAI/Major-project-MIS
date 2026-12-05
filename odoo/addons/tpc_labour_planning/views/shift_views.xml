@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tpc_shift_list" model="ir.ui.view">
+        <field name="name">tpc.shift.list</field>
+        <field name="model">tpc.shift</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="is_unfilled" decoration-muted="state == 'cancelled'" decoration-success="state == 'published'">
+                <header>
+                    <button name="action_publish" type="object" string="Công bố" class="btn-primary"/>
+                    <button name="action_cancel" type="object" string="Huỷ ca"/>
+                </header>
+                <field name="date"/>
+                <field name="station_id"/>
+                <field name="hour_from" widget="float_time"/>
+                <field name="hour_to" widget="float_time"/>
+                <field name="hours" sum="Tổng"/>
+                <field name="employee_id"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="warning" optional="show"/>
+                <field name="is_unfilled" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-success="state == 'published'" decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tpc_shift_form" model="ir.ui.view">
+        <field name="name">tpc.shift.form</field>
+        <field name="model">tpc.shift</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_publish" type="object" string="Công bố" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_cancel" type="object" string="Huỷ ca" invisible="state == 'cancelled'"/>
+                    <button name="action_reset_draft" type="object" string="Về nháp" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,published"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="station_id" readonly="state != 'draft'"/>
+                            <field name="hour_from" widget="float_time" readonly="state != 'draft'"/>
+                            <field name="hour_to" widget="float_time" readonly="state != 'draft'"/>
+                            <field name="hours"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="employee_id" readonly="state == 'cancelled'"/>
+                            <field name="forecast_id"/>
+                            <field name="template_id"/>
+                            <field name="warning" invisible="not warning" class="text-danger"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tpc_shift_calendar" model="ir.ui.view">
+        <field name="name">tpc.shift.calendar</field>
+        <field name="model">tpc.shift</field>
+        <field name="arch" type="xml">
+            <calendar string="Lịch ca" date_start="start_datetime" date_stop="end_datetime" color="station_id"
+                      mode="week" quick_create="0" event_open_popup="1">
+                <field name="employee_id"/>
+                <field name="station_id" filters="1"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_tpc_shift_pivot" model="ir.ui.view">
+        <field name="name">tpc.shift.pivot</field>
+        <field name="model">tpc.shift</field>
+        <field name="arch" type="xml">
+            <pivot string="Giờ đã xếp">
+                <field name="employee_id" type="row"/>
+                <field name="date" interval="week" type="col"/>
+                <field name="hours" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_tpc_shift_search" model="ir.ui.view">
+        <field name="name">tpc.shift.search</field>
+        <field name="model">tpc.shift</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="station_id"/>
+                <field name="date"/>
+                <filter name="unfilled" string="Thiếu người" domain="[('is_unfilled', '=', True)]"/>
+                <filter name="draft" string="Nháp" domain="[('state', '=', 'draft')]"/>
+                <filter name="published" string="Đã công bố" domain="[('state', '=', 'published')]"/>
+                <separator/>
+                <filter name="this_week" string="Tuần này" domain="[('date', '&gt;=', (context_today() - relativedelta(days=context_today().weekday())).strftime('%Y-%m-%d')), ('date', '&lt;', (context_today() + relativedelta(days=7 - context_today().weekday())).strftime('%Y-%m-%d'))]"/>
+                <group expand="0" string="Nhóm theo">
+                    <filter name="group_date" string="Ngày" context="{'group_by': 'date:day'}"/>
+                    <filter name="group_station" string="Quầy" context="{'group_by': 'station_id'}"/>
+                    <filter name="group_employee" string="Nhân viên" context="{'group_by': 'employee_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tpc_shift" model="ir.actions.act_window">
+        <field name="name">Lịch ca</field>
+        <field name="res_model">tpc.shift</field>
+        <field name="view_mode">list,calendar,form,pivot</field>
+        <field name="context">{'search_default_group_date': 1}</field>
+    </record>
+
+    <!-- "Ca của tôi": chỉ trường nhân viên được đọc, không hiện dự báo -->
+    <record id="view_tpc_my_shift_list" model="ir.ui.view">
+        <field name="name">tpc.shift.my.list</field>
+        <field name="model">tpc.shift</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="station_id"/>
+                <field name="hour_from" widget="float_time"/>
+                <field name="hour_to" widget="float_time"/>
+                <field name="hours" sum="Tổng giờ"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_tpc_my_shift" model="ir.actions.act_window">
+        <field name="name">Ca của tôi</field>
+        <field name="res_model">tpc.shift</field>
+        <field name="view_mode">list,calendar</field>
+        <field name="view_id" ref="view_tpc_my_shift_list"/>
+        <field name="domain">[('user_id', '=', uid), ('state', '=', 'published')]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+</odoo>

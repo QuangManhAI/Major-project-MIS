@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_tpc_root" name="Nhân công TPC" sequence="45"
+              web_icon="hr,static/description/icon.png"
+              groups="tpc_labour_planning.group_tpc_employee"/>
+
+    <menuitem id="menu_tpc_my_shift" name="Ca của tôi" parent="menu_tpc_root" sequence="5"
+              action="action_tpc_my_shift"/>
+    <menuitem id="menu_tpc_availability" name="Lịch rảnh" parent="menu_tpc_root" sequence="6"
+              action="action_tpc_availability"/>
+
+    <menuitem id="menu_tpc_forecast_root" name="Dự báo &amp; giờ công" parent="menu_tpc_root" sequence="10"
+              groups="tpc_labour_planning.group_tpc_store_manager"/>
+    <menuitem id="menu_tpc_forecast" name="Dự báo &amp; giờ công" parent="menu_tpc_forecast_root" sequence="1"
+              action="action_tpc_forecast"/>
+    <menuitem id="menu_tpc_forecast_import" name="Nhập dự báo từ Excel" parent="menu_tpc_forecast_root" sequence="2"
+              action="action_tpc_forecast_import"/>
+
+    <menuitem id="menu_tpc_shift" name="Lịch ca" parent="menu_tpc_root" sequence="20"
+              action="action_tpc_shift" groups="tpc_labour_planning.group_tpc_store_manager"/>
+
+    <menuitem id="menu_tpc_report_root" name="Báo cáo" parent="menu_tpc_root" sequence="30"
+              groups="tpc_labour_planning.group_tpc_store_manager"/>
+    <menuitem id="menu_tpc_col_graph" name="%COL theo ngày" parent="menu_tpc_report_root" sequence="1"
+              action="action_tpc_col_graph"/>
+    <menuitem id="menu_tpc_labour_report" name="Báo cáo nhân công" parent="menu_tpc_report_root" sequence="2"
+              action="action_tpc_labour_report"/>
+
+    <menuitem id="menu_tpc_config" name="Cấu hình" parent="menu_tpc_root" sequence="90"
+              groups="tpc_labour_planning.group_tpc_area_manager"/>
+    <menuitem id="menu_tpc_template" name="Khung ca mẫu" parent="menu_tpc_config" sequence="1"
+              action="action_tpc_shift_template"/>
+</odoo>

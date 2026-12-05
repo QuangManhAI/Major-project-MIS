@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_company_form_tpc" model="ir.ui.view">
+        <field name="name">res.company.form.tpc</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Định mức nhân công" name="tpc_labour">
+                    <group>
+                        <group string="Định mức">
+                            <field name="tpc_store_code"/>
+                            <field name="tpc_hours_method"/>
+                            <field name="tpc_col_target" widget="percentage"/>
+                            <field name="tpc_productivity_target"/>
+                            <field name="tpc_avg_wage_hour"/>
+                        </group>
+                        <group string="Cảnh báo">
+                            <field name="tpc_alert_threshold" widget="percentage"/>
+                            <field name="tpc_store_manager_id"/>
+                            <field name="tpc_alert_user_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

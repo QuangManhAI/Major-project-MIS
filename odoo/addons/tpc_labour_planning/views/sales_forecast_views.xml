@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tpc_forecast_list" model="ir.ui.view">
+        <field name="name">tpc.sales.forecast.list</field>
+        <field name="model">tpc.sales.forecast</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="over_threshold" decoration-muted="not actual_sales" multi_edit="1">
+                <header>
+                    <button name="action_generate_shifts" type="object" string="Đề xuất ca nháp" class="btn-primary"/>
+                    <button name="action_send_col_alert" type="object" string="Gửi cảnh báo %COL"/>
+                    <button name="action_refresh_attendance" type="object" string="Cập nhật giờ chấm công"/>
+                    <button name="action_recompute_hours" type="object" string="Tính lại giờ đề xuất"/>
+                </header>
+                <field name="date"/>
+                <field name="weekday" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="forecast_sales" sum="Tổng"/>
+                <field name="is_estimated" optional="hide"/>
+                <field name="actual_sales" sum="Tổng"/>
+                <field name="required_hours" sum="Tổng"/>
+                <field name="forecast_wh_file" optional="hide" sum="Tổng"/>
+                <field name="actual_hours" sum="Tổng"/>
+                <field name="variance_hours" sum="Tổng" decoration-danger="variance_hours &gt; 0" decoration-success="variance_hours &lt; 0"/>
+                <field name="labour_cost" sum="Tổng" optional="show"/>
+                <field name="col_actual" widget="percentage"/>
+                <field name="col_planned" widget="percentage" optional="show"/>
+                <field name="productivity" optional="hide"/>
+                <field name="unfilled_count" optional="hide"/>
+                <field name="over_threshold" column_invisible="1"/>
+                <field name="alert_sent" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tpc_forecast_form" model="ir.ui.view">
+        <field name="name">tpc.sales.forecast.form</field>
+        <field name="model">tpc.sales.forecast</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_generate_shifts" type="object" string="Đề xuất ca nháp" class="btn-primary"/>
+                    <button name="action_refresh_attendance" type="object" string="Cập nhật giờ chấm công"/>
+                    <button name="action_recompute_hours" type="object" string="Tính lại giờ đề xuất"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_shifts" type="object" class="oe_stat_button" icon="fa-calendar">
+                            <field name="shift_count" widget="statinfo" string="Ca"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Vượt %COL" bg_color="text-bg-danger" invisible="not over_threshold"/>
+                    <div class="oe_title"><h1><field name="date"/></h1><field name="weekday"/></div>
+                    <group>
+                        <group string="Doanh thu">
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="forecast_sales"/>
+                            <field name="is_estimated" invisible="not is_estimated"/>
+                            <field name="bp_target"/>
+                            <field name="actual_sales"/>
+                        </group>
+                        <group string="Giờ công">
+                            <field name="required_hours"/>
+                            <field name="forecast_wh_file"/>
+                            <field name="attendance_hours"/>
+                            <field name="actual_wh_input"/>
+                            <field name="actual_hours"/>
+                            <field name="variance_hours"/>
+                        </group>
+                        <group string="Chỉ số">
+                            <field name="labour_cost"/>
+                            <field name="col_actual" widget="percentage"/>
+                            <field name="col_planned" widget="percentage"/>
+                            <field name="productivity"/>
+                            <field name="over_threshold"/>
+                            <field name="alert_sent"/>
+                            <field name="unfilled_count"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tpc_forecast_search" model="ir.ui.view">
+        <field name="name">tpc.sales.forecast.search</field>
+        <field name="model">tpc.sales.forecast</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="date"/>
+                <field name="company_id"/>
+                <filter name="over" string="Vượt ngưỡng %COL" domain="[('over_threshold', '=', True)]"/>
+                <filter name="not_alerted" string="Chưa cảnh báo" domain="[('over_threshold', '=', True), ('alert_sent', '=', False)]"/>
+                <filter name="estimated" string="Dự báo ước tính" domain="[('is_estimated', '=', True)]"/>
+                <separator/>
+                <filter name="this_month" string="Tháng này" date="date"/>
+                <group expand="0" string="Nhóm theo">
+                    <filter name="group_weekday" string="Thứ" context="{'group_by': 'weekday'}"/>
+                    <filter name="group_month" string="Tháng" context="{'group_by': 'date:month'}"/>
+                    <filter name="group_company" string="Cửa hàng" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_tpc_forecast_pivot" model="ir.ui.view">
+        <field name="name">tpc.sales.forecast.pivot</field>
+        <field name="model">tpc.sales.forecast</field>
+        <field name="arch" type="xml">
+            <pivot string="Doanh thu và giờ công">
+                <field name="date" interval="month" type="row"/>
+                <field name="actual_sales" type="measure"/>
+                <field name="required_hours" type="measure"/>
+                <field name="actual_hours" type="measure"/>
+                <field name="labour_cost" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_tpc_forecast_graph" model="ir.ui.view">
+        <field name="name">tpc.sales.forecast.graph</field>
+        <field name="model">tpc.sales.forecast</field>
+        <field name="arch" type="xml">
+            <graph string="%COL theo ngày" type="line">
+                <field name="date" interval="day"/>
+                <field name="col_actual" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_tpc_forecast" model="ir.actions.act_window">
+        <field name="name">Dự báo &amp; giờ công</field>
+        <field name="res_model">tpc.sales.forecast</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nhập dự báo doanh thu</p>
+            <p>Dùng menu Nhập dự báo từ Excel với file đúng mẫu cửa hàng đang dùng.</p>
+        </field>
+    </record>
+</odoo>

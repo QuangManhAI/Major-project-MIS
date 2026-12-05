@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_employee_form_tpc" model="ir.ui.view">
+        <field name="name">hr.employee.form.tpc</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Xếp ca TPC" name="tpc_labour" groups="tpc_labour_planning.group_tpc_store_manager">
+                    <group>
+                        <group>
+                            <field name="tpc_employee_code"/>
+                            <field name="tpc_employment_type"/>
+                            <field name="tpc_max_hours_week"/>
+                        </group>
+                        <group>
+                            <field name="tpc_station_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_employee_tree_tpc" model="ir.ui.view">
+        <field name="name">hr.employee.list.tpc</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_tree"/>
+        <field name="arch" type="xml">
+            <field name="name" position="before">
+                <field name="tpc_employee_code" optional="show"/>
+            </field>
+            <field name="name" position="after">
+                <field name="tpc_employment_type" optional="show"/>
+            </field>
+        </field>
+    </record>
+</odoo>

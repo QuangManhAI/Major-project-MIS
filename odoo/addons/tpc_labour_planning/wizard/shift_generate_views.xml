@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tpc_shift_generate_form" model="ir.ui.view">
+        <field name="name">tpc.shift.generate.form</field>
+        <field name="model">tpc.shift.generate</field>
+        <field name="arch" type="xml">
+            <form string="Đề xuất ca nháp">
+                <group invisible="result">
+                    <field name="forecast_ids" widget="many2many_tags"/>
+                    <field name="replace_drafts"/>
+                </group>
+                <field name="result" invisible="not result" nolabel="1"/>
+                <footer>
+                    <button name="action_generate" type="object" string="Đề xuất" class="btn-primary" invisible="result"/>
+                    <button name="action_open_shifts" type="object" string="Xem ca" class="btn-primary" invisible="not result"/>
+                    <button special="cancel" string="Đóng"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

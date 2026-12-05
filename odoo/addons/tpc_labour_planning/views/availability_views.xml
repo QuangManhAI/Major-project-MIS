@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tpc_availability_list" model="ir.ui.view">
+        <field name="name">tpc.availability.list</field>
+        <field name="model">tpc.availability</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="employee_id"/>
+                <field name="date"/>
+                <field name="hour_from" widget="float_time"/>
+                <field name="hour_to" widget="float_time"/>
+                <field name="note"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_tpc_availability" model="ir.actions.act_window">
+        <field name="name">Lịch rảnh</field>
+        <field name="res_model">tpc.availability</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

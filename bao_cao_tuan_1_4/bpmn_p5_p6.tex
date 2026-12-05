@@ -1,0 +1,158 @@
+% =====================================================================
+%  SƠ ĐỒ BPMN – P5 XÉT DUYỆT NGHỈ PHÉP, P6 ĐÁNH GIÁ – TĂNG LƯƠNG – THĂNG CHỨC,
+%  P7 GHI NHẬN CHI PHÍ LƯƠNG VÀ ĐỐI CHIẾU %COL
+%  Tài liệu riêng, bổ sung cho báo cáo tuần 1–4 (main.tex)
+%  Hình sinh từ scripts/fig_p5_p6.py, scripts/fig_p7.py; biên dịch: xelatex bpmn_p5_p6.tex (2 lần)
+% =====================================================================
+\documentclass[11pt,a4paper,landscape]{article}
+
+\usepackage{fontspec}
+\setmainfont{Times New Roman}[Scale=1.04]
+\setmonofont{Courier New}[Scale=0.92]
+\usepackage{polyglossia}
+\setmainlanguage{vietnamese}
+
+\usepackage[left=1.6cm,right=1.6cm,top=1.8cm,bottom=1.6cm]{geometry}
+\usepackage{setspace}\setstretch{1.2}
+\usepackage{graphicx,float}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{enumitem}\setlist{itemsep=1pt,topsep=3pt}
+\usepackage{caption}\captionsetup{font=small,labelfont=bf,labelsep=period}
+\usepackage{titlesec,fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+\definecolor{tpcblue}{HTML}{2A78D6}
+\definecolor{tpcgray}{HTML}{57606A}
+\definecolor{warn}{HTML}{B35900}
+
+\titleformat{\section}{\bfseries\large}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\bfseries}{\thesubsection.}{0.5em}{}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{tpcgray}Đồ án HTTTQL – Nhân sự cửa hàng The Pizza Company}
+\fancyhead[R]{\small\color{tpcgray}Sơ đồ BPMN P5, P6, P7}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\figurename}{Hình}\renewcommand{\tablename}{Bảng}
+
+\newtcolorbox{canxacnhan}[1][]{colback=orange!6,colframe=warn,boxrule=0.6pt,arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries\small,title={#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries SƠ ĐỒ QUY TRÌNH BPMN 2.0}\\[4pt]
+{\large\bfseries P5 – Xét duyệt nghỉ phép \quad·\quad P6 – Đánh giá hiệu suất, tăng lương và thăng chức}\\[3pt]
+{\large\bfseries P7 – Ghi nhận chi phí lương và đối chiếu \%COL (kế toán)}\\[6pt]
+{\color{tpcgray}Cửa hàng demo LVS – The Pizza Company \quad|\quad Bổ sung cho báo cáo tuần 1–4}
+\end{center}
+
+\section*{Giới thiệu}
+Tài liệu gồm 6 sơ đồ BPMN 2.0 cho ba quy trình bổ sung: P5 xét duyệt nghỉ phép, P6 đánh giá hiệu suất, tăng lương, thăng chức và P7 ghi nhận chi phí lương trên phân hệ kế toán Odoo để đối chiếu \%COL. Mỗi quy trình có một sơ đồ hiện tại (AS-IS) và một sơ đồ đề xuất trên Odoo (TO-BE). Các sơ đồ vẽ đúng bảng ký hiệu BPMN 2.0 của nhóm (Hình 2.1 trong báo cáo, nhắc lại ở Hình~\ref{fig:legend}): event, gateway và task trắng đen; message flow chỉ dùng giữa hai pool khác nhau; task \textbf{nền đỏ} là bước gây tắc nghẽn ở AS-IS, task \textbf{nền xanh lá} là bước do hệ thống Odoo thực hiện ở TO-BE.
+
+\begin{canxacnhan}[Nguồn của sơ đồ AS-IS]
+P5, P6, P7 chưa được hỏi trong buổi phỏng vấn sơ bộ. Ba sơ đồ AS-IS là \textbf{giả định của nhóm}: P5, P6 cần kiểm chứng bằng các câu 13 và 18–21 trong bộ câu hỏi phỏng vấn chính thức (Phụ lục A của báo cáo chính); P7 cần làm việc thêm với phòng Kế toán. Lương và điểm đánh giá dùng để minh hoạ P6 là số giả lập. P7 mở rộng phạm vi đề tài (báo cáo chính đang để tính lương, bảo hiểm ngoài phạm vi), nên cần giảng viên đồng ý trước khi triển khai.
+\end{canxacnhan}
+
+\begin{table}[H]\centering\small
+\caption{Tóm tắt ba quy trình}\label{tab:tomtat}
+\begin{tabularx}{\linewidth}{L{2.2cm}L{5.4cm}YY}
+\toprule \textbf{Quy trình} & \textbf{Tác nhân} & \textbf{Điểm nghẽn hiện tại (giả định)} & \textbf{Thay đổi chính (TO-BE)} \\\midrule
+P5 – Nghỉ phép & Nhân viên, Quản lý cửa hàng, Phòng Nhân sự, Odoo Time Off & Xin nghỉ qua Zalo, không có lịch sử; QLCH không biết số dư phép; tự sửa ca, gọi tìm người thay; phòng NS đối chiếu phép cuối tháng trên Excel & Đơn nghỉ trên cổng nhân viên; kiểm tra số dư và trùng ca tự động; duyệt 2 cấp cho đơn trên 3 ngày; lịch nghỉ thành ràng buộc khi xếp ca (P3) \\
+P6 – Tăng lương, thăng chức & Quản lý cửa hàng, Phòng Nhân sự, Ban điều hành, Odoo & Mỗi cửa hàng chấm một kiểu trên Excel riêng; phòng NS gộp file, tính lương bằng tay; không kiểm tra lương sàn khi thăng chức; lương mới nhập lại vào hệ thống & Một bảng chính sách chung; hệ thống tính điểm, xếp loại, lương mới và điều kiện thăng chức; duyệt xong tự tạo phiên bản lương mới, đổi chức danh \\
+P7 – Chi phí lương, \%COL & Phòng Nhân sự, Phòng Kế toán, Quản lý khu vực, Odoo Accounting & Bảng lương tính trên Excel rồi Kế toán nhập lại; chi phí nhân công thật chỉ có sau khoá sổ nên \%COL hằng ngày phải dùng lương trung bình/giờ & Hệ thống lấy giờ công (P4) và lương (P6) để tạo bút toán nháp; Kế toán duyệt, ghi sổ; \%COL thực tế so với ước tính, lệch thì cảnh báo QLKV \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.9\linewidth,height=0.8\textheight,keepaspectratio]{bpmn_legend_nhom7.png}
+\caption{Ký hiệu BPMN 2.0 sử dụng trong các sơ đồ (Hình 2.1 báo cáo Nhóm 7)}\label{fig:legend}
+\end{figure}
+
+% ---------------------------------------------------------------- P5
+\clearpage
+\section{P5 – Xét duyệt nghỉ phép}
+\subsection{Quy trình hiện tại (AS-IS, giả định)}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{p5_asis.pdf}
+\caption{P5 – Quy trình xin và duyệt nghỉ phép hiện tại (AS-IS, giả định)}\label{fig:p5asis}
+\end{figure}
+Nhân viên nhắn Zalo hoặc gọi điện xin nghỉ. Quản lý cửa hàng xem lịch ca trên Excel hoặc giấy rồi quyết định. Nếu đồng ý, quản lý tự sửa lịch ca và gọi điện tìm người thay; không tìm được thì cửa hàng chạy ca thiếu người. Cuối tháng, phòng Nhân sự đối chiếu ngày nghỉ với chấm công và cập nhật số dư phép trên Excel. \textbf{Điểm nghẽn}: không có lịch sử đơn; số dư phép chỉ được cập nhật cuối tháng; lịch nghỉ tách rời lịch ca.
+
+\clearpage
+\subsection{Quy trình đề xuất trên Odoo Time Off (TO-BE)}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{p5_tobe.pdf}
+\caption{P5 – Quy trình xét duyệt nghỉ phép đề xuất (TO-BE)}\label{fig:p5tobe}
+\end{figure}
+Nhân viên gửi đơn nghỉ trên cổng nhân viên. Hệ thống kiểm tra số dư phép và các ca đã công bố; không đủ số dư thì trả đơn và gợi ý nghỉ không lương. Quản lý cửa hàng xem đơn cùng lịch ca, người có thể thay rồi duyệt hoặc từ chối kèm lý do. Đơn dài hơn 3 ngày cần phòng Nhân sự duyệt cấp 2. Khi đơn được duyệt, hệ thống trừ số dư phép và loại nhân viên khỏi đề xuất ca; nếu trùng ca đã công bố thì mở yêu cầu tìm người thay (đổi ca – P3). \textbf{Quy tắc}: phép năm 12 ngày/năm cho nhân viên full-time đủ 12 tháng (Điều 113 Bộ luật Lao động 2019); nộp đơn trước Thứ Năm của tuần trước để kịp xếp ca (giả định, cần xác nhận).
+
+% ---------------------------------------------------------------- P6
+\clearpage
+\section{P6 – Đánh giá hiệu suất, tăng lương và thăng chức}
+\subsection{Quy trình hiện tại (AS-IS, giả định)}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{p6_asis.pdf}
+\caption{P6 – Quy trình đánh giá, tăng lương và thăng chức hiện tại (AS-IS, giả định)}\label{fig:p6asis}
+\end{figure}
+Cuối năm, quản lý cửa hàng chấm nhân viên trên file Excel riêng rồi gửi email đề xuất tăng lương, thăng chức. Phòng Nhân sự gộp file của các cửa hàng và tính lương mới bằng tay; thiếu thông tin thì trả về quản lý chỉnh. Ban điều hành duyệt quỹ lương; không duyệt thì phòng Nhân sự tính lại. Sau khi duyệt, phòng Nhân sự sửa lương trên hợp đồng hoặc HRIS và báo cửa hàng qua email. \textbf{Điểm nghẽn}: tiêu chí và công thức không thống nhất; tính tay dễ sai; lương mới phải nhập lại.
+
+\clearpage
+\subsection{Quy trình đề xuất (TO-BE)}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{p6_tobe.pdf}
+\caption{P6 – Quy trình đánh giá hiệu suất, tăng lương và thăng chức đề xuất (TO-BE)}\label{fig:p6tobe}
+\end{figure}
+Tháng 12, hệ thống mở kỳ đánh giá và sinh phiếu cho từng nhân viên. Quản lý cửa hàng chấm 4 tiêu chí và đề xuất thăng chức. Hệ thống áp một bảng chính sách chung để tính điểm, xếp loại và lương mới. Phòng Nhân sự rà soát (sai thì trả về quản lý), ban điều hành duyệt quỹ lương. Sau khi duyệt, hệ thống tạo phiên bản lương mới từ 01/01, đổi chức danh của người được thăng chức, ghi lịch sử và báo cho nhân viên.
+
+\begin{table}[H]\centering\small
+\caption{Quy tắc tính lương mới trong P6 (theo sheet ``Chính sách'' của \texttt{tang\_luong\_2025.xlsx})}\label{tab:rule}
+\begin{tabularx}{\linewidth}{L{5cm}Y}
+\toprule \textbf{Quy tắc} & \textbf{Nội dung} \\\midrule
+Điểm tổng & Chuyên cần \& đúng giờ 25\% + Chất lượng công việc/audit 30\% + Phục vụ khách hàng 20\% + Thái độ \& làm việc nhóm 25\% (thang 0–100) \\
+Xếp loại và \% tăng & A $\geq 90$: +10\%; B $\geq 80$: +7\%; C $\geq 65$: +4\%; D: 0\% \\
+Thăng chức & Chỉ khi điểm $\geq 80$; cộng thêm 10\%; lương mới $=\max(\text{làm tròn nghìn}(L\times(1+p+10\%)),\ \text{lương sàn chức danh mới})$ \\
+Ràng buộc & Lương mới không thấp hơn lương tối thiểu vùng I (5.310.000 đ/tháng, Nghị định 293/2025/NĐ-CP) \\
+Kết quả chạy thử đợt 2025 & 25 NV: A 4, B 9, C 9, D 3; 3/4 đề xuất thăng chức được duyệt; quỹ lương 216,6 → 231,845 triệu đ/tháng (+7,04\%) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------- P7
+\clearpage
+\section{P7 – Ghi nhận chi phí lương và đối chiếu \%COL}
+\subsection{Quy trình hiện tại (AS-IS, giả định)}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{p7_asis.pdf}
+\caption{P7 – Quy trình tính lương và ghi nhận chi phí nhân công hiện tại (AS-IS, giả định)}\label{fig:p7asis}
+\end{figure}
+Cuối tháng, quản lý cửa hàng gửi bảng chấm công dạng Excel cho phòng Nhân sự. Phòng Nhân sự tính lương tháng trên Excel rồi gửi bảng lương cho phòng Kế toán. Kế toán nhập lại bảng lương và hạch toán thủ công; nếu không khớp với chấm công thì hỏi lại phòng Nhân sự. Sau khi chi lương qua ngân hàng, Kế toán lập báo cáo chi phí nhân công trên Excel và gửi quản lý khu vực. \textbf{Điểm nghẽn}: bảng lương nhập 2 lần; chi phí nhân công thật chỉ có sau khi khoá sổ, nên báo cáo \%COL hằng ngày (P4) phải dùng lương trung bình/giờ để ước tính.
+
+\clearpage
+\subsection{Quy trình đề xuất trên Odoo Accounting (TO-BE)}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{p7_tobe.pdf}
+\caption{P7 – Quy trình ghi nhận chi phí lương và đối chiếu \%COL đề xuất (TO-BE)}\label{fig:p7tobe}
+\end{figure}
+Ngày cuối tháng, hệ thống tổng hợp giờ công thực tế (P4) và mức lương hiện hành (phiên bản lương của P6), rồi tính chi phí lương từng nhân viên. Phòng Nhân sự kiểm tra; sai thì sửa chấm công hoặc phiên bản lương và hệ thống tính lại. Khi đúng, hệ thống tạo bút toán nháp. Phòng Kế toán kiểm tra, ghi sổ và thanh toán lương. Từ sổ cái, hệ thống tính \%COL thực tế của tháng và so với số ước tính của P4; lệch quá ngưỡng thì cảnh báo quản lý khu vực để xem nguyên nhân và chỉnh định mức xếp ca (P3). \textbf{Thay đổi chính}: không nhập lại bảng lương; \%COL có số thật để kiểm chứng số ước tính hằng ngày.
+
+\begin{table}[H]\centering\small
+\caption{Bút toán và cài đặt dự kiến cho P7 (tài khoản theo TT200 – gợi ý, cần phòng Kế toán xác nhận)}\label{tab:p7}
+\begin{tabularx}{\linewidth}{L{5cm}Y}
+\toprule \textbf{Nội dung} & \textbf{Chi tiết} \\\midrule
+Ghi nhận chi phí lương & Nợ 622 (chi phí nhân công trực tiếp: nhân viên quầy, bếp) / Nợ 642 (chi phí quản lý: QLCH, nhân sự) – Có 334 (phải trả người lao động) \\
+Trích bảo hiểm & Nợ 622, 642 (phần doanh nghiệp đóng) và Nợ 334 (phần người lao động đóng) – Có 338 (BHXH, BHYT, BHTN) \\
+Thanh toán lương & Nợ 334 – Có 112 (tiền gửi ngân hàng) \\
+\%COL thực tế & Phát sinh Nợ 622 + 642 trong tháng / doanh thu tháng (doanh thu vẫn nhập từ file, không tích hợp POS) \\
+Module Odoo & \texttt{account} (Invoicing, Community) và \texttt{l10n\_vn} (hệ thống tài khoản TT200). Payroll và báo cáo tài chính là Enterprise, nên phần tính chi phí lương và tạo bút toán do add-on của nhóm đảm nhiệm \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}

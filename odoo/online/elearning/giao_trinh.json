@@ -1,0 +1,116 @@
+[
+ {
+  "code": "phuc_vu",
+  "name": "Quầy Phục vụ",
+  "desc": "Đón khách, nhận gọi món, phục vụ món, xử lý phàn nàn và dọn bàn theo chuẩn phục vụ của cửa hàng.",
+  "lessons": [
+   {
+    "title": "Đón khách và nhận gọi món",
+    "html": "<h3>Mục tiêu</h3><p>Sau bài này, nhân viên chào đón khách đúng chuẩn và ghi nhận gọi món chính xác.</p>\n<h3>Đón khách</h3><ul>\n<li>Chào khách trong vòng 10 giây kể từ khi khách vào cửa, mỉm cười và nhìn vào khách.</li>\n<li>Hỏi số người, hỏi khách dùng tại chỗ hay mang về, dẫn khách tới bàn phù hợp.</li>\n<li>Đưa thực đơn, giới thiệu chương trình khuyến mãi đang áp dụng.</li></ul>\n<h3>Nhận gọi món</h3><ul>\n<li>Nhập món trực tiếp vào máy POS hoặc thiết bị gọi món; đọc lại toàn bộ món, cỡ bánh, đế bánh và ghi chú cho khách xác nhận.</li>\n<li>Hỏi khách về dị ứng thực phẩm hoặc món cần kiêng; ghi rõ vào phần ghi chú.</li>\n<li>Gợi ý thêm món phù hợp (nước, món phụ, tráng miệng) một lần, không ép khách.</li>\n<li>Báo thời gian chờ dự kiến khi bếp đang đông.</li></ul>"
+   },
+   {
+    "title": "Phục vụ món và chăm sóc bàn",
+    "html": "<h3>Phục vụ món</h3><ul>\n<li>Kiểm tra món đúng phiếu gọi món trước khi mang ra: đúng bàn, đúng món, đủ dụng cụ ăn.</li>\n<li>Đặt bánh pizza ở giữa bàn, giới thiệu tên món, chúc khách ngon miệng.</li>\n<li>Món nóng mang ra ngay khi bếp báo xong; không để món chờ ở quầy ra món.</li></ul>\n<h3>Chăm sóc bàn</h3><ul>\n<li>Quay lại hỏi thăm sau 2–3 phút khách bắt đầu ăn.</li>\n<li>Thu dọn đĩa trống, rót thêm nước, để ý khách cần gọi thêm.</li>\n<li>Khi khách gọi thanh toán, mang hoá đơn trong vòng 2 phút.</li></ul>\n<h3>Dọn và chuẩn bị bàn</h3><ul>\n<li>Dọn bàn ngay khi khách rời đi, lau bàn và ghế bằng khăn sạch theo màu quy định.</li>\n<li>Bày lại dụng cụ ăn, kiểm tra sàn quanh bàn trước khi xếp khách mới.</li></ul>"
+   },
+   {
+    "title": "Xử lý phàn nàn của khách",
+    "html": "<h3>Vì sao quan trọng</h3><p>Số phàn nàn của khách là một chỉ tiêu cửa hàng được giao. Xử lý tốt tại bàn giúp khách không phải phản ánh lên tổng đài hay ứng dụng đánh giá.</p>\n<h3>Các bước xử lý</h3><ol>\n<li><b>Lắng nghe</b> hết ý của khách, không ngắt lời.</li>\n<li><b>Xin lỗi</b> vì trải nghiệm chưa tốt, kể cả khi lỗi chưa rõ ràng.</li>\n<li><b>Hành động</b>: đổi món, làm lại món hoặc báo quản lý ca ngay nếu vượt quyền.</li>\n<li><b>Cảm ơn</b> khách đã góp ý, quay lại kiểm tra khách đã hài lòng chưa.</li></ol>\n<h3>Những điều không làm</h3><ul>\n<li>Không tranh cãi hay đổ lỗi cho bộ phận khác trước mặt khách.</li>\n<li>Không tự ý giảm giá, huỷ món trên hoá đơn: việc này cần quản lý ca duyệt.</li></ul>"
+   }
+  ]
+ },
+ {
+  "code": "thu_ngan",
+  "name": "Quầy Thu ngân",
+  "desc": "Thanh toán trên POS, xử lý tiền mặt và thanh toán điện tử, huỷ bill có duyệt, kiểm két cuối ca.",
+  "lessons": [
+   {
+    "title": "Thanh toán trên máy POS",
+    "html": "<h3>Quy trình thanh toán</h3><ol>\n<li>Mở đúng bàn hoặc đúng đơn mang về trên POS, đọc lại tổng tiền cho khách.</li>\n<li>Áp dụng mã khuyến mãi, thẻ thành viên trước khi chốt hoá đơn.</li>\n<li>Hỏi hình thức thanh toán: tiền mặt, thẻ, chuyển khoản hoặc ví điện tử.</li>\n<li>In hoá đơn, đưa khách kiểm tra, cảm ơn khách.</li></ol>\n<h3>Lưu ý</h3><ul>\n<li>Mỗi thu ngân đăng nhập bằng mã của mình; không dùng chung tài khoản POS.</li>\n<li>Đơn của đối tác giao đồ ăn được nhập đúng kênh để báo cáo doanh thu theo kênh chính xác.</li></ul>"
+   },
+   {
+    "title": "Xử lý tiền mặt và thanh toán điện tử",
+    "html": "<h3>Tiền mặt</h3><ul>\n<li>Đếm tiền khách đưa trước mặt khách, đọc to số tiền nhận và số tiền thối.</li>\n<li>Kiểm tra tiền giả với tờ mệnh giá lớn; để tiền khách đưa trên mặt két cho đến khi thối xong.</li>\n<li>Tiền trong két xếp theo mệnh giá; không để tiền cá nhân trong khu vực quầy.</li></ul>\n<h3>Thẻ, chuyển khoản, ví điện tử</h3><ul>\n<li>Chỉ xác nhận đơn khi máy POS hoặc ứng dụng báo giao dịch thành công.</li>\n<li>Với chuyển khoản, kiểm tra đúng số tiền và nội dung trên ứng dụng ngân hàng của cửa hàng, không dựa vào ảnh chụp màn hình khách đưa.</li></ul>"
+   },
+   {
+    "title": "Huỷ bill, hoàn tiền và kiểm két cuối ca",
+    "html": "<h3>Huỷ bill và hoàn tiền</h3><ul>\n<li>Mọi thao tác huỷ bill, xoá món, hoàn tiền đều cần quản lý ca duyệt bằng thẻ hoặc mã quản lý.</li>\n<li>Ghi lý do huỷ đầy đủ; báo cáo huỷ bill được quản lý khu vực kiểm tra định kỳ.</li></ul>\n<h3>Kiểm két cuối ca</h3><ol>\n<li>In báo cáo cuối ca từ POS.</li>\n<li>Đếm tiền mặt cùng quản lý ca, ghi vào biên bản giao ca.</li>\n<li>Đối chiếu tiền mặt, thẻ, chuyển khoản với báo cáo POS; chênh lệch phải ghi rõ và báo quản lý.</li>\n<li>Bàn giao két cho ca sau hoặc nộp quỹ theo quy định.</li></ol>"
+   }
+  ]
+ },
+ {
+  "code": "make_line",
+  "name": "Bếp – Make line",
+  "desc": "Chuẩn bị quầy, làm bánh pizza đúng định lượng, nướng và kiểm tra chất lượng bánh.",
+  "lessons": [
+   {
+    "title": "Chuẩn bị quầy Make line đầu ca",
+    "html": "<h3>Trước khi bắt đầu</h3><ul>\n<li>Rửa tay, đội mũ trùm tóc, đeo tạp dề và găng tay theo quy định.</li>\n<li>Kiểm tra hạn dùng của nguyên liệu trên quầy; hàng hết hạn trong ngày có nhãn tròn màu cam.</li>\n<li>Kiểm tra nhiệt độ tủ mát của quầy topping, ghi vào sổ theo dõi.</li></ul>\n<h3>Sắp xếp quầy</h3><ul>\n<li>Bổ sung đủ đế bánh, sốt, phô mai, topping cho giờ cao điểm theo dự báo của quản lý ca.</li>\n<li>Xếp topping theo thứ tự quen dùng; dụng cụ định lượng (muỗng, cân) đặt sẵn đúng vị trí.</li>\n<li>Bảng định lượng chuẩn (portion chart) dán ở nơi dễ nhìn.</li></ul>"
+   },
+   {
+    "title": "Làm bánh đúng định lượng",
+    "html": "<h3>Thứ tự làm bánh</h3><ol>\n<li>Đọc phiếu: đúng món, đúng cỡ, đúng loại đế, ghi chú của khách.</li>\n<li>Trải sốt đều, chừa viền theo quy định của cỡ bánh.</li>\n<li>Rắc phô mai, sau đó xếp topping theo đúng định lượng trên bảng.</li>\n<li>Kiểm tra lại bánh với phiếu trước khi đưa vào lò.</li></ol>\n<h3>Vì sao phải đúng định lượng</h3><ul>\n<li>Bánh đồng đều chất lượng giữa các ca, các cửa hàng.</li>\n<li>Kiểm soát chi phí nguyên liệu; thừa topping cũng là sai định lượng.</li>\n<li>Khách có ghi chú dị ứng: dùng dụng cụ sạch riêng, báo quản lý ca nếu không chắc.</li></ul>"
+   },
+   {
+    "title": "Nướng bánh và kiểm tra chất lượng",
+    "html": "<h3>Nướng</h3><ul>\n<li>Vận hành lò theo thông số chuẩn của cửa hàng; không tự ý đổi nhiệt độ hoặc tốc độ băng chuyền.</li>\n<li>Không đặt bánh chồng lên nhau trên băng chuyền.</li></ul>\n<h3>Kiểm tra bánh ra lò</h3><ul>\n<li>Viền vàng đều, phô mai chảy đều, đáy bánh không cháy.</li>\n<li>Bánh không đạt thì làm lại và báo quản lý ca; ghi vào sổ hàng huỷ.</li></ul>\n<h3>Vệ sinh</h3><ul>\n<li>Lau quầy sau mỗi đợt cao điểm; thay găng khi chuyển từ việc bẩn sang làm bánh.</li>\n<li>Cuối ca: phủ kín nguyên liệu, dán nhãn ngày, cất tủ mát theo nguyên tắc nhập trước xuất trước.</li></ul>"
+   }
+  ]
+ },
+ {
+  "code": "cut_pack",
+  "name": "Bếp – Cut & Pack",
+  "desc": "Cắt bánh, đóng hộp, kiểm tra đơn và bàn giao cho phục vụ, giao hàng hoặc đối tác.",
+  "lessons": [
+   {
+    "title": "Cắt bánh và đóng hộp",
+    "html": "<h3>Cắt bánh</h3><ul>\n<li>Dùng dao lăn sạch, cắt đều theo số miếng quy định cho từng cỡ bánh.</li>\n<li>Cắt dứt khoát qua viền để miếng bánh tách được, không kéo lệch topping.</li></ul>\n<h3>Đóng hộp</h3><ul>\n<li>Chọn đúng cỡ hộp; đặt bánh giữa hộp, không để bánh chạm nắp.</li>\n<li>Dán tem niêm phong cho đơn mang về và đơn giao hàng.</li>\n<li>Ghi hoặc dán nhãn món lên hộp khi đơn có nhiều bánh giống nhau về hình thức.</li></ul>"
+   },
+   {
+    "title": "Kiểm tra đơn trước khi bàn giao",
+    "html": "<h3>Đối chiếu phiếu</h3><ol>\n<li>Đếm đủ số bánh, đúng cỡ, đúng loại đế theo phiếu.</li>\n<li>Kiểm tra món phụ, nước, sốt chấm, dụng cụ ăn kèm.</li>\n<li>Kiểm tra ghi chú đặc biệt của khách (không hành, thêm tương ớt…).</li>\n<li>Đánh dấu đã kiểm trên phiếu, gắn phiếu vào túi đơn.</li></ol>\n<h3>Thời gian</h3><ul>\n<li>Bánh ra lò được cắt và đóng hộp ngay để giữ nóng.</li>\n<li>Đơn chờ người giao: đặt trên kệ giữ nóng, không chồng quá số hộp quy định.</li></ul>"
+   },
+   {
+    "title": "Bàn giao đơn cho giao hàng và đối tác",
+    "html": "<h3>Bàn giao</h3><ul>\n<li>Đơn tại chỗ: chuyển ra quầy ra món, báo phục vụ số bàn.</li>\n<li>Đơn giao hàng của cửa hàng: giao cho nhân viên giao hàng kèm phiếu, cho vào túi giữ nhiệt.</li>\n<li>Đơn đối tác giao đồ ăn: kiểm tra mã đơn với tài xế trước khi giao, không giao nhầm đơn.</li></ul>\n<h3>Vệ sinh khu vực</h3><ul>\n<li>Lau thớt, dao lăn sau mỗi đợt cao điểm; thay dao lăn khi chuyển từ món có hải sản sang món khác nếu khách có ghi chú dị ứng.</li>\n<li>Bổ sung hộp, túi, sốt chấm trước giờ cao điểm.</li></ul>"
+   }
+  ]
+ },
+ {
+  "code": "giao_hang",
+  "name": "Giao hàng",
+  "desc": "Nhận đơn, kiểm tra đơn, giao an toàn, thu tiền và xử lý tình huống khi giao hàng.",
+  "lessons": [
+   {
+    "title": "Nhận và kiểm tra đơn",
+    "html": "<h3>Trước khi đi</h3><ul>\n<li>Đối chiếu phiếu: tên khách, địa chỉ, số điện thoại, số món, hình thức thanh toán.</li>\n<li>Kiểm tra tem niêm phong, cho đơn vào túi giữ nhiệt, đóng kín túi.</li>\n<li>Mang đủ tiền thối khi đơn thanh toán tiền mặt; ghi nhận giờ xuất phát.</li></ul>\n<h3>Thiết bị</h3><ul>\n<li>Kiểm tra xe, mũ bảo hiểm, áo đồng phục, túi giữ nhiệt sạch trước ca.</li></ul>"
+   },
+   {
+    "title": "An toàn giao thông khi giao hàng",
+    "html": "<h3>Nguyên tắc</h3><ul>\n<li>Luôn đội mũ bảo hiểm cài quai đúng cách, chấp hành tốc độ và tín hiệu giao thông.</li>\n<li>Không dùng điện thoại khi đang điều khiển xe; dừng hẳn ở nơi an toàn nếu cần xem bản đồ hoặc gọi khách.</li>\n<li>Trời mưa lớn, đường ngập: báo quản lý ca để thông báo khách, không cố đi qua đoạn ngập sâu.</li></ul>\n<h3>Hàng hoá trên xe</h3><ul>\n<li>Túi giữ nhiệt đặt chắc chắn, hộp bánh nằm phẳng.</li>\n<li>An toàn của nhân viên quan trọng hơn thời gian giao.</li></ul>"
+   },
+   {
+    "title": "Giao cho khách và thu tiền",
+    "html": "<h3>Khi đến nơi</h3><ul>\n<li>Gọi khách khi đến gần, chào khách, xác nhận tên và đơn hàng.</li>\n<li>Giao bánh nằm phẳng, mời khách kiểm tra số món.</li>\n<li>Thu tiền đúng số trên hoá đơn, đếm trước mặt khách, thối tiền chính xác.</li></ul>\n<h3>Tình huống</h3><ul>\n<li>Không liên lạc được khách: gọi lại, nhắn tin, báo cửa hàng; chờ theo thời gian quy định của cửa hàng.</li>\n<li>Khách phàn nàn thiếu món hoặc bánh nguội: xin lỗi, báo quản lý ca để xử lý, không tự hứa đền bù.</li>\n<li>Về cửa hàng: nộp tiền và phiếu cho thu ngân, ghi nhận giờ hoàn thành.</li></ul>"
+   }
+  ]
+ },
+ {
+  "code": "atvstp",
+  "name": "An toàn vệ sinh thực phẩm (ATVSTP)",
+  "desc": "Khoá bắt buộc cho mọi nhân viên: vệ sinh cá nhân, kiểm soát hạn dùng, nhiệt độ bảo quản, chống nhiễm chéo.",
+  "lessons": [
+   {
+    "title": "Vệ sinh cá nhân",
+    "html": "<h3>Rửa tay đúng cách</h3><ul>\n<li>Rửa tay với xà phòng ít nhất 20 giây, rửa cả kẽ ngón và móng tay.</li>\n<li>Rửa tay khi bắt đầu ca, sau khi đi vệ sinh, sau khi chạm rác, tiền, điện thoại, nguyên liệu sống, và khi chuyển việc.</li></ul>\n<h3>Trang phục</h3><ul>\n<li>Đồng phục sạch, mũ trùm tóc, tạp dề; móng tay cắt ngắn, không sơn móng.</li>\n<li>Không đeo nhẫn, vòng tay, đồng hồ khi chế biến.</li></ul>\n<h3>Sức khoẻ</h3><ul>\n<li>Bị tiêu chảy, sốt, ho nhiều hoặc có vết thương hở ở tay: báo quản lý ca trước khi vào ca.</li></ul>"
+   },
+   {
+    "title": "Kiểm soát hạn dùng và nhiệt độ",
+    "html": "<h3>Hạn dùng</h3><ul>\n<li>Quản lý kiểm tra hạn dùng nguyên liệu và sản phẩm ở từng quầy vào đầu mỗi ca: ca sáng, ca chiều và ca tối.</li>\n<li>Hàng hết hạn trong ngày được dán nhãn tròn màu cam để mọi người dễ nhận biết.</li>\n<li>Nguyên liệu đã mở dán nhãn ngày mở và hạn dùng sau khi mở.</li>\n<li>Xuất hàng theo nguyên tắc nhập trước xuất trước, hàng gần hết hạn dùng trước.</li></ul>\n<h3>Nhiệt độ</h3><ul>\n<li>Vùng nhiệt độ nguy hiểm cho vi khuẩn phát triển là từ 5 °C đến 60 °C.</li>\n<li>Thực phẩm lạnh giữ dưới 5 °C, thực phẩm nóng giữ trên 60 °C; ghi nhiệt độ tủ mát, tủ đông vào sổ.</li></ul>"
+   },
+   {
+    "title": "Chống nhiễm chéo và vệ sinh khu vực",
+    "html": "<h3>Chống nhiễm chéo</h3><ul>\n<li>Tách riêng dụng cụ, thớt cho thực phẩm sống và thực phẩm chín theo màu quy định.</li>\n<li>Thực phẩm sống để ngăn dưới, thực phẩm chín và rau ăn ngay để ngăn trên trong tủ mát.</li>\n<li>Khách có ghi chú dị ứng: dùng dụng cụ sạch riêng và báo quản lý ca.</li></ul>\n<h3>Vệ sinh khu vực</h3><ul>\n<li>Làm sạch bề mặt tiếp xúc thực phẩm sau mỗi đợt làm việc và theo lịch vệ sinh của cửa hàng.</li>\n<li>Rác có nắp đậy, đổ đúng giờ; không để rác gần khu vực chế biến.</li>\n<li>Phát hiện côn trùng hoặc dấu hiệu chuột: báo quản lý ngay.</li></ul>\n<h3>Căn cứ</h3><p>Luật An toàn thực phẩm số 55/2010/QH12 và các quy định hướng dẫn; tiêu chí kiểm tra vệ sinh của bộ phận audit nội bộ.</p>"
+   }
+  ]
+ }
+]

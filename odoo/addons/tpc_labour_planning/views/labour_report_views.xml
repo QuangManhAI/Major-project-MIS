@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tpc_labour_report_pivot" model="ir.ui.view">
+        <field name="name">tpc.labour.report.pivot</field>
+        <field name="model">tpc.labour.report</field>
+        <field name="arch" type="xml">
+            <pivot string="Báo cáo nhân công">
+                <field name="weekday" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="excess_hours" type="measure"/>
+                <field name="labour_cost" type="measure"/>
+                <field name="planned_cost" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_tpc_labour_report_graph" model="ir.ui.view">
+        <field name="name">tpc.labour.report.graph</field>
+        <field name="model">tpc.labour.report</field>
+        <field name="arch" type="xml">
+            <graph string="Giờ thực tế và giờ đề xuất" type="bar">
+                <field name="weekday"/>
+                <field name="actual_hours" type="measure"/>
+                <field name="required_hours" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="view_tpc_labour_report_search" model="ir.ui.view">
+        <field name="name">tpc.labour.report.search</field>
+        <field name="model">tpc.labour.report</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="company_id"/>
+                <filter name="over" string="Vượt ngưỡng" domain="[('over_threshold', '=', True)]"/>
+                <filter name="date" string="Ngày" date="date"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_tpc_labour_report" model="ir.actions.act_window">
+        <field name="name">Báo cáo %COL</field>
+        <field name="res_model">tpc.labour.report</field>
+        <field name="view_mode">pivot,graph</field>
+    </record>
+    <record id="action_tpc_col_graph" model="ir.actions.act_window">
+        <field name="name">%COL theo ngày</field>
+        <field name="res_model">tpc.sales.forecast</field>
+        <field name="view_mode">graph,pivot,list</field>
+    </record>
+</odoo>

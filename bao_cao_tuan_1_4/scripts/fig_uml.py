@@ -50,15 +50,16 @@ def actor(ax, x, y, name):
 
 
 def use_case():
-    W, H = 1250, 900
+    W, H = 1250, 1150
     fig, ax = canvas(W, H)
-    bx0, bx1, by0, by1 = 170, 1080, 20, 885
+    bx0, bx1, by0, by1 = 170, 1080, 20, 1135
     ax.add_patch(Rectangle((bx0, by0), bx1 - bx0, by1 - by0, fc="#fbfcfd", ec=INK, lw=1.2, zorder=0.1))
     ax.text((bx0 + bx1) / 2, by0 + 14, "Hệ thống quản lý nhân sự cửa hàng TPC (Odoo 18 + add-on tpc_labour_planning)",
             ha="center", fontsize=8.6, fontweight="bold")
     bands = [("P1. Tuyển dụng", 45, 235), ("P2. Onboarding & đào tạo", 240, 420),
-             ("P3. Xếp ca", 425, 660), ("P4. Chấm công & %COL", 665, 880)]
-    fills = ["#eef4fb", "#f1f8f1", "#fff8e8", "#fbeff4"]
+             ("P3. Xếp ca", 425, 660), ("P4. Chấm công & %COL", 665, 880),
+             ("P5. Nghỉ phép", 885, 1005), ("P6. Đánh giá, tăng lương & thăng chức", 1010, 1130)]
+    fills = ["#eef4fb", "#f1f8f1", "#fff8e8", "#fbeff4", "#f3f0fa", "#eef7f7"]
     for (t, y0, y1), f in zip(bands, fills):
         ax.add_patch(FancyBboxPatch((bx0 + 12, y0), bx1 - bx0 - 24, y1 - y0 - 6,
                                     boxstyle="round,pad=0,rounding_size=8", fc=f, ec="#c9ccd1", lw=0.8, zorder=0.5))
@@ -90,6 +91,12 @@ def use_case():
     uc("UC17", c2, 720, "Xem báo cáo %COL,\nProductivity ngày")
     uc("UC18", c2, 800, "Nhận cảnh báo\n%COL vượt ngưỡng")
     uc("UC19", c3, 830, "Cấu hình định mức\ncửa hàng")
+    uc("UC20", c1, 940, "Gửi đơn nghỉ phép,\nxem số dư phép")
+    uc("UC21", c2, 965, "Kiểm tra số dư phép\n& trùng ca")
+    uc("UC22", c3, 940, "Duyệt đơn nghỉ phép")
+    uc("UC23", c3, 1048, "Chấm điểm hiệu suất,\nđề xuất thăng chức")
+    uc("UC24", c2, 1080, "Tính xếp loại,\nlương mới")
+    uc("UC25", c3, 1102, "Duyệt & áp dụng\nđợt tăng lương")
     A = {}
     A["uv"] = actor(ax, 70, 140, "Ứng viên")
     A["nv"] = actor(ax, 70, 470, "Nhân viên\n(FT/PT)")
@@ -97,6 +104,9 @@ def use_case():
     A["ql"] = actor(ax, 1170, 500, "Quản lý\ncửa hàng")
     A["ns"] = actor(ax, 1170, 135, "Phòng Nhân sự\n– Tuyển dụng")
     A["kv"] = actor(ax, 1170, 760, "Quản lý\nkhu vực")
+    # P5, P6 ở cuối hình: vẽ lặp actor (UML cho phép) để đường nối không cắt qua use case khác
+    A["ql2"] = actor(ax, 1170, 960, "Quản lý\ncửa hàng")
+    A["ns2"] = actor(ax, 1170, 1075, "Phòng Nhân sự")
     # tổng quát hoá: Trainer là một Nhân viên
     arrow(ax, (70, 340), (70, 410), head=None)
     ax.add_patch(Polygon([(70, 412), (63, 400), (77, 400)], fc="white", ec=INK, lw=0.9, zorder=3))
@@ -107,9 +117,10 @@ def use_case():
         side = -1 if ax_ < x else 1
         ax.plot([ax_ + (-side) * 16, x + side * w / 2], [ay, y], color=INK, lw=0.7, zorder=1)
 
-    links = {"uv": ["UC02"], "nv": ["UC06", "UC07", "UC13", "UC14", "UC15", "UC16"],
+    links = {"uv": ["UC02"], "nv": ["UC06", "UC07", "UC13", "UC14", "UC15", "UC16", "UC20"],
                   "tr": ["UC08"], "ql": ["UC01", "UC03", "UC04", "UC09", "UC10", "UC12", "UC15", "UC17"],
-                  "ns": ["UC03", "UC05"], "kv": ["UC17", "UC18", "UC19"]}
+                  "ns": ["UC03", "UC05"], "kv": ["UC17", "UC18", "UC19"],
+                  "ql2": ["UC22", "UC23"], "ns2": ["UC22", "UC25"]}
     for a, us in links.items():
         for u in us:
             edge(a, u)
@@ -135,6 +146,8 @@ def use_case():
     dep("UC11", "UC10", "include")
     dep("UC18", "UC17", "extend")
     dep("UC05", "UC03", "extend")
+    dep("UC20", "UC21", "include")
+    dep("UC23", "UC24", "include")
     save(fig, "usecase")
 
 

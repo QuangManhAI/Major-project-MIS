@@ -14,6 +14,8 @@ python fig_p1.py       # P1 tuyển dụng   AS-IS + TO-BE
 python fig_p2.py       # P2 đào tạo      AS-IS + TO-BE
 python fig_p3.py       # P3 xếp ca       AS-IS + TO-BE
 python fig_p4.py       # P4 chấm công    AS-IS + TO-BE + sơ đồ tổng thể
+python fig_p5_p6.py    # P5 nghỉ phép, P6 tăng lương – thăng chức (AS-IS + TO-BE, ký hiệu của nhóm)
+python fig_p7.py       # P7 chi phí lương, đối chiếu %COL (AS-IS + TO-BE)
 python fig_uml.py      # use case, sơ đồ lớp, kiến trúc, Gantt
 python charts.py       # biểu đồ phân tích dữ liệu (đọc ../../data/Data_do_an.xlsx)
 ```
