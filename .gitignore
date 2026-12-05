@@ -1,4 +1,4 @@
-*.xlsx
+
 /.venv
 /tpc_hr_2026-11-08_15-42-42
 # Python cache, log biên dịch LaTeX, cấu hình công cụ AI cá nhân
