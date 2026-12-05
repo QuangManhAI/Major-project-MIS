@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nhóm 7 · Tuần 5–7: Nghiệp vụ điều chỉnh và phân hệ mở rộng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #d2202f;
+  --red-ink: #a8121f;
+  --red-tint: #fbe9ea;
+  --green: #007a3d;
+  --green-tint: #e4f2ea;
+  --ink: #17181a;
+  --ink-2: #4a4d52;
+  --line: #e3e1dd;
+  --paper: #ffffff;
+  --paper-2: #f6f5f2;
+  --letterbox: #202124;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--letterbox);
+  color: var(--ink);
+  font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--red); color: #fff; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+
+/* 16:9 stage, scaled to fit */
+.viewport { position: fixed; inset: 0; overflow: hidden; }
+.stage {
+  position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; flex: none;
+  background: var(--paper); overflow: hidden;
+  transform-origin: 50% 50%;
+  box-shadow: 0 24px 80px rgba(0,0,0,.35);
+}
+.progress { position: absolute; top: 0; left: 0; height: 6px; background: var(--red); transition: width .5s var(--ease); z-index: 5; }
+
+.slide {
+  position: absolute; inset: 0;
+  padding: 96px 120px 132px;
+  display: flex; flex-direction: column;
+  opacity: 0; visibility: hidden;
+  transform: translateY(14px);
+  transition: opacity .45s var(--ease), transform .6s var(--ease), visibility 0s linear .45s;
+}
+.slide.on { opacity: 1; visibility: visible; transform: none; transition: opacity .45s var(--ease), transform .6s var(--ease); }
+
+.slide > footer {
+  position: absolute; left: 120px; right: 120px; bottom: 48px;
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 20px; color: var(--ink-2);
+  border-top: 1px solid var(--line); padding-top: 18px;
+}
+.slide > footer b { color: var(--ink); font-weight: 600; }
+.pg { font-variant-numeric: tabular-nums; }
+
+h1, h2, h3, p { margin: 0; }
+.t {
+  font-size: 58px; line-height: 1.12; font-weight: 700; letter-spacing: -0.022em;
+  max-width: 1560px; text-wrap: balance; margin-bottom: 52px;
+}
+.t::before { content: ""; display: block; width: 72px; height: 6px; background: var(--red); margin-bottom: 30px; }
+.lead { font-size: 30px; line-height: 1.5; color: var(--ink-2); max-width: 60ch; }
+.red { color: var(--red); }
+.green { color: var(--green); }
+strong { font-weight: 700; }
+
+.cols { display: grid; gap: 72px; flex: 1; min-height: 0; }
+.c-55-45 { grid-template-columns: 55fr 45fr; }
+.c-45-55 { grid-template-columns: 45fr 55fr; }
+.c-40-60 { grid-template-columns: 40fr 60fr; }
+.c-35-65 { grid-template-columns: 35fr 65fr; }
+.c-50 { grid-template-columns: 1fr 1fr; }
+.stack { display: flex; flex-direction: column; gap: 28px; min-height: 0; }
+
+/* Figures from the report */
+.fig {
+  margin: 0; display: flex; flex-direction: column; gap: 14px; min-height: 0;
+}
+.fig .frame {
+  flex: 1; min-height: 0; border: 1px solid var(--line); background: #fff;
+  padding: 18px; display: grid; place-items: center; cursor: zoom-in;
+  transition: border-color .2s var(--ease), box-shadow .3s var(--ease);
+}
+.fig .frame:hover { border-color: #c9c6c0; box-shadow: 0 10px 30px rgba(23,24,26,.08); }
+.fig img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.fig.wide { justify-content: center; }
+.fig.wide .frame { flex: none; }
+.fig figcaption { font-size: 20px; color: var(--ink-2); line-height: 1.4; }
+
+/* Lists */
+.pts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 22px; }
+.pts li { font-size: 28px; line-height: 1.45; padding-left: 34px; position: relative; }
+.pts li::before { content: ""; position: absolute; left: 0; top: .62em; width: 12px; height: 12px; background: var(--red); }
+.pts.ok li::before { background: var(--green); }
+.pts li span { color: var(--ink-2); }
+
+/* Key figures */
+.num { font-size: 168px; line-height: .9; font-weight: 800; letter-spacing: -0.045em; color: var(--red); font-variant-numeric: tabular-nums; }
+.num small { font-size: 56px; letter-spacing: -0.02em; margin-left: 10px; }
+.num-cap { font-size: 30px; line-height: 1.4; margin-top: 18px; }
+.figrow { display: grid; grid-template-columns: auto 1fr; column-gap: 28px; row-gap: 6px; align-items: baseline; padding: 18px 0; border-top: 1px solid var(--line); }
+.figrow .v { font-size: 46px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.figrow .k { font-size: 24px; line-height: 1.45; color: var(--ink-2); }
+
+/* Tables */
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th { font-size: 21px; font-weight: 600; color: var(--ink-2); text-align: left; padding: 0 18px 14px; border-bottom: 2px solid var(--ink); }
+td { font-size: 24px; line-height: 1.38; padding: 15px 18px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.id { font-weight: 700; color: var(--red); white-space: nowrap; }
+td.num-c, th.num-c { text-align: right; white-space: nowrap; }
+tr.hl td { background: var(--red-tint); }
+td .to { color: var(--green); font-weight: 600; }
+.tag { display: inline-block; font-size: 19px; font-weight: 600; padding: 3px 12px; border-radius: 4px; background: var(--paper-2); color: var(--ink-2); white-space: nowrap; }
+.tag.g { background: var(--green-tint); color: var(--green); }
+.tag.r { background: var(--red-tint); color: var(--red-ink); }
+
+.quote { font-size: 34px; line-height: 1.4; font-weight: 600; letter-spacing: -0.01em; }
+.quote cite { display: block; margin-top: 18px; font-size: 22px; font-weight: 400; font-style: normal; color: var(--ink-2); }
+
+.panel { background: var(--paper-2); padding: 36px 40px; }
+.panel h3 { font-size: 26px; font-weight: 700; margin-bottom: 18px; }
+
+/* Cover */
+.cover { padding: 0; flex-direction: row; }
+.cover .left { flex: 1.35; padding: 110px 96px 96px 120px; display: flex; flex-direction: column; }
+.cover .right { flex: 1; background: var(--paper-2); padding: 110px 96px 96px; display: flex; flex-direction: column; gap: 40px; }
+.cover .logo { width: 440px; height: 118px; object-fit: cover; margin-left: -18px; align-self: flex-start; }
+.cover h1 { margin-top: auto; font-size: 52px; line-height: 1.18; font-weight: 800; letter-spacing: -0.01em; text-wrap: balance; }
+.cover h1 .red { display: block; }
+.cover .sub { margin-top: 36px; font-size: 28px; color: var(--ink-2); line-height: 1.45; max-width: 34ch; }
+.cover .bar { width: 120px; height: 8px; background: var(--red); margin-top: 48px; }
+.meta dt { font-size: 20px; color: var(--ink-2); margin-bottom: 6px; }
+.meta dd { margin: 0 0 30px; font-size: 26px; font-weight: 600; line-height: 1.4; }
+.members { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.members li { font-size: 24px; display: flex; justify-content: space-between; gap: 24px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.members li span { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+/* Loop diagram */
+.loop { width: 100%; height: auto; }
+.loop text { font-family: "Be Vietnam Pro", "Segoe UI", sans-serif; }
+
+/* Formula */
+.formula { font-size: 64px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; padding: 34px 40px; background: var(--paper-2); }
+.formula .op { color: var(--red); }
+.formula small { display: block; font-size: 22px; font-weight: 400; color: var(--ink-2); letter-spacing: 0; margin-top: 16px; line-height: 1.5; }
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 18px; }
+.steps li { counter-increment: s; font-size: 26px; line-height: 1.42; position: relative; padding-left: 52px; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: -2px; font-weight: 800; color: var(--red); font-size: 30px; }
+
+.shots { display: grid; grid-template-columns: 1.1fr 1fr; grid-template-rows: 1fr 1fr; gap: 28px; min-height: 0; }
+.shots .fig:first-child { grid-row: span 2; }
+
+.end { justify-content: center; }
+.end h2::before { content: ""; display: block; width: 96px; height: 8px; background: var(--red); margin-bottom: 44px; }
+.end h2 { font-size: 104px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.02; }
+.end p { font-size: 32px; color: var(--ink-2); margin-top: 36px; }
+
+/* Controls */
+.nav {
+  position: fixed; right: 20px; bottom: 18px; display: flex; gap: 8px; z-index: 20;
+  opacity: .0; transition: opacity .3s var(--ease);
+}
+body:hover .nav, .nav:focus-within { opacity: 1; }
+.nav button {
+  width: 44px; height: 44px; border: 0; border-radius: 6px; cursor: pointer;
+  background: rgba(255,255,255,.12); color: #fff; display: grid; place-items: center;
+}
+.nav button:hover { background: var(--red); }
+.nav svg { width: 22px; height: 22px; }
+
+.zoom {
+  position: fixed; inset: 0; z-index: 30; background: rgba(16,16,18,.94);
+  display: grid; place-items: center; padding: 3vmin; cursor: zoom-out;
+  opacity: 0; visibility: hidden; transition: opacity .3s var(--ease), visibility 0s linear .3s;
+}
+.zoom.on { opacity: 1; visibility: visible; transition: opacity .3s var(--ease); }
+.zoom img { max-width: 100%; max-height: 100%; background: #fff; padding: 1.2vmin; transform: scale(.97); transition: transform .45s var(--ease); }
+.zoom.on img { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .slide, .slide.on, .zoom, .zoom img, .progress { transition: none; }
+}
+
+@media print {
+  @page { size: 1920px 1080px; margin: 0; }
+  body { background: #fff; overflow: visible; }
+  .viewport { position: static; display: block; }
+  .stage { position: static; transform: none !important; box-shadow: none; overflow: visible; height: auto; background: none; }
+  .progress, .nav, .zoom { display: none; }
+  .slide { position: relative; width: 1920px; height: 1080px; opacity: 1; visibility: visible; transform: none; break-after: page; background: #fff; }
+}
+/* ---- Tuần 5–7 additions ---- */
+.kick { font-size: 22px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 16px; display: flex; align-items: center; gap: 14px; }
+.kick::before { content: ""; display: block; width: 72px; height: 6px; background: var(--red); }
+.kick.tobe::before { background: var(--green); }
+.kick .tag { letter-spacing: .02em; font-size: 20px; }
+.kick + .t::before { display: none; }
+.kick + .t { margin-bottom: 40px; }
+
+.ab { flex: 1; display: flex; flex-direction: column; gap: 36px; min-height: 0; }
+.ab .fig { flex: 1; }
+.notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+.notes div { border-top: 3px solid var(--red); padding-top: 18px; font-size: 26px; line-height: 1.42; }
+.notes.g div { border-top-color: var(--green); }
+.notes b { display: block; font-size: 20px; font-weight: 700; color: var(--ink-2); letter-spacing: .04em; margin-bottom: 6px; }
+
+.divider { justify-content: center; background: var(--paper-2); }
+.divider .no { font-size: 220px; font-weight: 800; line-height: .85; letter-spacing: -0.06em; color: var(--red); }
+.divider h2 { font-size: 88px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; margin-top: 40px; max-width: 20ch; text-wrap: balance; }
+.divider p { font-size: 32px; color: var(--ink-2); margin-top: 32px; max-width: 48ch; line-height: 1.45; }
+
+.cmp td { font-size: 25px; padding: 17px 18px; }
+.cmp td:first-child { font-weight: 700; white-space: nowrap; }
+.cmp td:nth-child(2) { color: var(--ink-2); }
+.cmp td:nth-child(3) { color: var(--ink); font-weight: 600; }
+.cmp th:nth-child(3) { color: var(--green); }
+code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .88em; background: var(--paper-2); padding: 1px 8px; border-radius: 4px; }
+
+.shots3 { display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: 1fr 1fr; gap: 24px; min-height: 0; }
+.shots3 .fig:first-child { grid-row: span 2; }
+.shots2 { display: grid; grid-template-rows: 1fr 1fr; gap: 24px; min-height: 0; }
+.one { display: flex; min-height: 0; }
+.one .fig { flex: 1; }
+
+.flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.card { border: 1px solid var(--line); padding: 26px 28px 24px; display: flex; flex-direction: column; gap: 10px; position: relative; background: #fff; }
+.card .p { font-size: 22px; font-weight: 800; color: var(--ink-2); }
+.card h3 { font-size: 30px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+.card .to { font-size: 21px; color: var(--ink-2); line-height: 1.4; margin-top: auto; }
+.card.std { border-top: 6px solid #b9b6b0; }
+.card.lab { border-top: 6px solid var(--red); }
+.card.mr { border-top: 6px solid var(--green); background: var(--green-tint); border-color: #cfe5d8; }
+.legend { display: flex; gap: 40px; font-size: 22px; color: var(--ink-2); margin-top: 32px; }
+.legend span::before { content: ""; display: inline-block; width: 28px; height: 6px; margin-right: 12px; vertical-align: middle; background: var(--c); }
+.loopnote { margin-top: 30px; font-size: 27px; line-height: 1.45; padding: 24px 32px; border-left: 6px solid var(--green); background: var(--paper-2); }
+
+.mini td { font-size: 23px; padding: 12px 14px; }
+.mini th { font-size: 19px; padding: 0 14px 10px; }
+.mini tr.tot td { font-weight: 700; border-top: 2px solid var(--ink); border-bottom: 0; }
+.side-note { font-size: 23px; line-height: 1.5; color: var(--ink-2); margin-top: 22px; }
+.side-note strong { color: var(--ink); }
+.big2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.big2 .v { font-size: 84px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.big2 .k { font-size: 22px; color: var(--ink-2); margin-top: 10px; line-height: 1.4; }
+.fig .frame { position: relative; }
+.fig .frame img { position: absolute; inset: 16px; width: calc(100% - 32px); height: calc(100% - 32px); max-width: none; max-height: none; object-fit: contain; }
+.ab .fig .frame { padding: 0; }
+.ab .fig .frame img { inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); }
+.ab { gap: 28px; }
+.notes div { font-size: 24px; padding-top: 14px; }
+</style>
+</head>
+<body>
+<div class="viewport">
+<main class="stage" id="stage" aria-live="polite">
+<div class="progress" id="progress"></div>
+
+<!-- 1 Bìa -->
+<section class="slide cover" aria-label="Trang bìa">
+  <div class="left">
+    <img class="logo" src="assets/p001_x8.jpeg" alt="Trường Đại học Giao thông Vận tải TP.HCM">
+    <h1>NGHIỆP VỤ ĐIỀU CHỈNH VÀ PHÂN HỆ MỞ RỘNG <span class="red">P5 – P7 TRÊN ODOO ONLINE 20</span></h1>
+    <p class="sub">Báo cáo tiến độ tuần 5 – 7 · Hệ thống nhân sự The Pizza Company</p>
+    <div class="bar"></div>
+  </div>
+  <div class="right">
+    <dl class="meta">
+      <dt>Giảng viên hướng dẫn</dt>
+      <dd>ThS. Lê Hữu Thanh Tùng</dd>
+      <dt>Thực hiện</dt>
+      <dd>Nhóm 7 · Viện Đào tạo Chất lượng cao</dd>
+    </dl>
+    <ul class="members">
+      <li>Châu Thụy Mỹ Uyên <span>060306006956</span></li>
+      <li>Nguyễn Cảnh Dinh <span>052206009031</span></li>
+      <li>Nguyễn Minh Hiếu <span>075206006264</span></li>
+      <li>Ngô Hoàng Phương Vy <span>077306000586</span></li>
+      <li>Nguyễn Thị Thu Trưng <span>052306005781</span></li>
+      <li>Hoàng Ngọc Sơn <span>075205019777</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 2 Thay đổi -->
+<section class="slide" aria-label="Thay đổi so với tuần 1–4">
+  <h2 class="t">So với tuần 1 – 4: phạm vi mở từ 4 lên 7 quy trình, hệ thống chuyển lên Odoo Online 20</h2>
+  <table class="cmp">
+    <thead><tr><th style="width:17%">Hạng mục</th><th style="width:36%">Tuần 1 – 4</th><th>Tuần 5 – 7</th></tr></thead>
+    <tbody>
+      <tr><td>Phạm vi</td><td>P1 – P4, lương nằm ngoài phạm vi</td><td>P1 – P7: thêm nghỉ phép, đánh giá, lương</td></tr>
+      <tr><td>Nền tảng</td><td>Odoo 18 Community chạy Docker</td><td>Odoo Online 20, cơ sở dữ liệu edu-tpc</td></tr>
+      <tr><td>Add-on</td><td><code>tpc_labour_planning</code> viết bằng Python</td><td>Hai phân hệ dữ liệu XML: <code>tpc_labour_online</code>, <code>tpc_hr_mo_rong</code></td></tr>
+      <tr><td>P3 Xếp ca</td><td>Đề xuất ca nháp theo kỹ năng</td><td>Thêm Auto Plan gán người, chặn công bố khi còn ca trống</td></tr>
+      <tr><td>P4 %COL</td><td>Ước tính theo đơn giá 40.254 đ/giờ</td><td>Đối chiếu với chi phí thật trên sổ cái TK 622</td></tr>
+      <tr><td>Dữ liệu nền</td><td>25 nhân viên tên giả</td><td>Mã TPC001 – 025, 19 chức danh, tài khoản ngân hàng, nguồn tuyển dụng</td></tr>
+    </tbody>
+  </table>
+  <footer><span><b>The Pizza Company</b> · Nhóm 7 · Tuần 5 – 7</span><span class="pg"></span></footer>
+</section>
+
+<!-- 3 Phần 1 -->
+<section class="slide divider" aria-label="Phần 1">
+  <div class="no">01</div>
+  <h2>Nghiệp vụ điều chỉnh</h2>
+  <p>P3 – P4 chỉnh cách chạy trên Odoo 20. P5, P6, P7 là ba quy trình mới, trình bày theo AS-IS và TO-BE.</p>
+</section>
+
+<!-- 4 P3–P4 -->
+<section class="slide" aria-label="P3 – P4 trên Odoo 20">
+  <h2 class="t">P3 – P4 giữ logic tuần 1 – 4, đổi cách chạy trên Odoo 20</h2>
+  <div class="cols c-35-65" style="gap:56px">
+    <ul class="pts ok" style="align-self:start">
+      <li><strong>226 ca, 1.082 giờ</strong> <span>đề xuất cho tuần 03 – 09/08</span></li>
+      <li><strong>Auto Plan gán 88 ca</strong> <span>theo vai trò và kỹ năng quầy</span></li>
+      <li><strong>Chặn công bố</strong> <span>khi còn 138 ca chưa có người</span></li>
+      <li><strong>Kiosk và mã PIN</strong> <span>thay chấm công giấy</span></li>
+      <li><strong>23:00 hằng ngày</strong> <span>hệ thống tự kiểm tra %COL, giao việc cho quản lý</span></li>
+    </ul>
+    <div class="shots3">
+      <figure class="fig"><div class="frame"><img src="assets57/autoplan.jpg" alt="Kết quả Auto Plan"></div><figcaption>Auto Plan: 88 ca đã gán theo nhân viên</figcaption></figure>
+      <figure class="fig"><div class="frame"><img src="assets57/lich_tuan32.jpg" alt="Lịch tuần 32"></div><figcaption>Lịch tuần 32 sau khi công bố</figcaption></figure>
+      <figure class="fig"><div class="frame"><img src="assets57/cron23.jpg" alt="Tác vụ 23:00"></div><figcaption>Tác vụ kiểm tra %COL lúc 23:00</figcaption></figure>
+    </div>
+  </div>
+  <footer><span><b>The Pizza Company</b> · Nhóm 7 · Tuần 5 – 7</span><span class="pg"></span></footer>
+</section>
+
+<!-- 5 P5 AS-IS -->
+<section class="slide" aria-label="P5 AS-IS">
+  <p class="kick"><span class="tag r">AS-IS</span> P5 · Xét duyệt nghỉ phép</p>
+  <h2 class="t">Xin nghỉ qua Zalo, lịch ca sửa tay, số phép chỉ cập nhật cuối tháng</h2>
+  <div class="ab">
+    <figure class="fig"><div class="frame"><img src="assets57/p5_asis.png" alt="BPMN P5 AS-IS"></div></figure>
+    <div class="notes">
+      <div><b>ĐƠN NGHỈ</b>Nhắn Zalo, gọi điện, không lưu lịch sử</div>
+      <div><b>SỐ PHÉP</b>Nhân sự đối chiếu và cập nhật Excel cuối tháng</div>
+      <div><b>LỊCH CA</b>Tách rời lịch nghỉ, quản lý tự gọi người thay</div>
+    </div>
+  </div>
+  <footer><span><b>The Pizza Company</b> · Nhóm 7 · Tuần 5 – 7</span><span class="pg"></span></footer>
+</section>
+
+<!-- 6 P5 TO-BE -->
+<section class="slide" aria-label="P5 TO-BE">
+  <p class="kick tobe"><span class="tag g">TO-BE</span> P5 · Nghỉ phép trên phân hệ Ngày nghỉ</p>
+  <h2 class="t">Đơn nghỉ gửi trên điện thoại, hệ thống trừ phép và báo ngay lên lịch ca</h2>
+  <div class="ab">
+    <figure class="fig"><div class="frame"><img src="assets57/p5_tobe.png" alt="BPMN P5 TO-BE"></div></figure>
+    <div class="notes g">
+      <div><b>KIỂM TRA</b>Đủ phép thì gửi quản lý, thiếu thì gợi ý nghỉ không lương</div>
+      <div><b>DUYỆT</b>Đơn từ 3 ngày trở xuống được tự hoàn tất cấp hai</div>
+      <div><b>LIÊN THÔNG</b>Loại khỏi đề xuất ca P3, nghỉ không lương tự trừ ở P7</div>
+    </div>
+  </div>
+  <footer><span><b>The Pizza Company</b> · Nhóm 7 · Tuần 5 – 7</span><span class="pg"></span></footer>
+</section>
+
+<!-- 7 P6 AS-IS -->
+<section class="slide" aria-label="P6 AS-IS">
+  <p class="kick"><span class="tag r">AS-IS</span> P6 · Đánh giá, tăng lương, thăng chức</p>
+  <h2 class="t">Mỗi cửa hàng chấm một kiểu, lương mới tính tay rồi nhập lại</h2>
+  <div class="ab">
+    <figure class="fig"><div class="frame"><img src="assets57/p6_asis.png" alt="BPMN P6 AS-IS"></div></figure>
+    <div class="notes">
+      <div><b>CHẤM ĐIỂM</b>Mỗi cửa hàng một file Excel, tiêu chí không thống nhất</div>
+      <div><b>TÍNH LƯƠNG</b>Nhân sự gộp file, tính tay, sai thì trả về</div>
+      <div><b>HỢP ĐỒNG</b>Lương mới phải sửa lại trên từng hợp đồng</div>
+    </div>
+  </div>
+  <footer><span><b>The Pizza Company</b> · Nhóm 7 · Tuần 5 – 7</span><span class="pg"></span></footer>
+</section>
+
+<!-- 8 P6 TO-BE -->
+<section class="slide" aria-label="P6 TO-BE">
+  <p class="kick tobe"><span class="tag g">TO-BE</span> P6 · Phân hệ Đánh giá</p>
+  <h2 class="t">Một bảng chính sách chung, hệ thống tính điểm, xếp loại và lương mới</h2>
+  <div class="ab">
+    <figure class="fig"><div class="frame"><img src="assets57/p6_tobe.png" alt="BPMN P6 TO-BE"></div></figure>
+    <div class="notes g">
+      <div><b>ĐIỂM 100</b>Chuyên cần 25, Chất lượng 30, Phục vụ 20, Thái độ 25</div>
+      <div><b>MỨC TĂNG</b>A 10%, B 7%, C 4%, D giữ nguyên. Thăng chức cộng 10%</div>
+      <div><b>DUYỆT QUỸ</b>Ban điều hành xem chi phí tăng cả năm, duyệt xong tự tạo hợp đồng 01/01</div>
+    </div>
+  </div>
+  <footer><span><b>The Pizza Company</b> · Nhóm 7 · Tuần 5 – 7</span><span class="pg"></span></footer>
+</section>
+
+<!-- 9 P7 AS-IS -->
+<section class="slide" aria-label="P7 AS-IS">
+  <p class="kick"><span class="tag r">AS-IS</span> P7 · Tính lương, ghi nhận chi phí</p>
+  <h2 class="t">Bảng lương nhập hai lần, chi phí nhân công thật chỉ có sau khi khóa sổ</h2>
+  <div class="ab">
+    <figure class="fig"><div class="frame"><img src="assets57/p7_asis.png" alt="BPMN P7 AS-IS"></div></figure>
+    <div class="notes">
+      <div><b>NHÂN SỰ</b>Tính lương trên Excel từ bảng chấm công gửi lên</div>
+      <div><b>KẾ TOÁN</b>Nhập lại bảng lương, hạch toán tay, lệch thì hỏi lại</div>
+      <div><b>%COL</b>Hằng ngày chỉ ước tính bằng lương bình quân</div>
+    </div>
+  </div>
+  <footer><span><b>The Pizza Company</b> · Nhóm 7 · Tuần 5 – 7</span><span class="pg"></span></footer>
+</section>
+
+<!-- 10 P7 TO-BE -->
+<section class="slide" aria-label="P7 TO-BE">
+  <p class="kick tobe"><span class="tag g">TO-BE</span> P7 · Bảng lương và Kế toán</p>
+  <h2 class="t">Lương tính từ dữ liệu có sẵn, ghi sổ một lần, %COL có số thật</h2>
+  <div class="ab">
+    <figure class="fig"><div class="frame"><img src="assets57/p7_tobe.png" alt="BPMN P7 TO-BE"></div></figure>
+    <div class="notes g">
+      <div><b>ĐẦU VÀO</b>Chấm công, nghỉ đã duyệt ở P5, hợp đồng ở P6</div>
+      <div><b>BÚT TOÁN</b>Nợ 622, Có 334 và 338. Chi lương Nợ 334, Có 112</div>
+      <div><b>PHẢN HỒI</b>%COL từ sổ cái cập nhật lương bình quân giờ cho P4</div>
+    </div>
+  </div>
+  <footer><span><b>The Pizza Company</b> · Nhóm 7 · Tuần 5 – 7</span><span class="pg"></span></footer>
+</section>
+
+<!-- 11 Phần 2 -->
+<section class="slide divider" aria-label="Phần 2">
+  <div class="no">02</div>
+  <h2>Trọng tâm tuần 5 – 7: phân hệ mở rộng</h2>
+  <p><code>tpc_hr_mo_rong</code> nối P5, P6, P7 vào phân hệ Nhân công TPC đã có, chạy trên dữ liệu 25 nhân sự.</p>
+</section>
+
+<!-- 12 Vì sao XML -->
+<section class="slide" aria-label="Phân hệ dữ liệu">
+  <h2 class="t">Odoo Online không chạy mã Python, nên add-on được viết hoàn toàn bằng XML và CSV</h2>
+  <div class="cols c-40-60" style="gap:56px">
+    <div class="stack">
+      <ul class="pts">
+        <li><strong>Thang lương sàn</strong> <span>cho 19 chức danh, 6,6 đến 18 triệu đ</span></li>
+        <li><strong>Phiếu đánh giá</strong> <span>4 ô điểm, tự tính xếp loại, lương đề xuất, chi phí tăng</span></li>
+        <li><strong>Mô hình Đối chiếu %COL</strong> <span>mỗi dòng là một tháng</span></li>
+        <li><strong>3 hành động</strong> <span>tạo hợp đồng mới, tính %COL thực tế, áp lương bình quân giờ cho P4</span></li>
+        <li><strong>1 quy tắc tự động</strong> <span>tự hoàn tất cấp hai cho đơn nghỉ ngắn</span></li>
+      </ul>
+      <p class="side-note">Odoo 20 gộp phân quyền vào mô hình mới <code>ir.access</code>, nhóm viết lại tệp phân quyền để nhập được.</p>
+    </div>
+    <div class="one"><figure class="fig"><div class="frame"><img src="assets57/phan_he_tpc.jpg" alt="Phân hệ tpc_hr_mo_rong đã cài đặt"></div><figcaption>Phân hệ TPC Nhân sự mở rộng ở trạng thái Đã cài đặt</figcaption></figure></div>
+  </div>
+  <footer><span><b>The Pizza Company</b> · Nhóm 7 · Tuần 5 – 7</span><span class="pg"></span></footer>
+</section>
+
+<!-- 13 Vòng dữ liệu -->
+<section class="slide" aria-label="Vòng dữ liệu P1–P7">
+  <h2 class="t">Bảy quy trình nối thành một vòng dữ liệu, mỗi số chỉ nhập một lần</h2>
+  <div class="flow">
+    <div class="card std"><span class="p">P1</span><h3>Tuyển dụng</h3><span class="to">Ứng viên nhận việc thành hồ sơ nhân viên</span></div>
+    <div class="card std"><span class="p">P2</span><h3>Đào tạo, kỹ năng quầy</h3><span class="to">Kỹ năng Đạt mở quyền xếp ca</span></div>
+    <div class="card lab"><span class="p">P3</span><h3>Xếp ca theo dự báo</h3><span class="to">Ca công bố thành giờ công kế hoạch</span></div>
+    <div class="card lab"><span class="p">P4</span><h3>Chấm công, %COL ngày</h3><span class="to">Giờ công thực tế gửi sang lương</span></div>
+    <div class="card mr"><span class="p">P5</span><h3>Nghỉ phép</h3><span class="to">Ngày nghỉ loại khỏi ca, trừ lương nếu không lương</span></div>
+    <div class="card mr"><span class="p">P6</span><h3>Đánh giá, hợp đồng</h3><span class="to">Lương mới vào hợp đồng từ 01/01</span></div>
+    <div class="card mr"><span class="p">P7</span><h3>Lương, sổ cái</h3><span class="to">Chi phí thật ghi Nợ TK 622</span></div>
+    <div class="card mr"><span class="p">P7</span><h3>Đối chiếu %COL</h3><span class="to">Lương bình quân giờ quay về P4</span></div>
+  </div>
+  <div class="legend">
+    <span style="--c:#b9b6b0">Ứng dụng chuẩn của Odoo</span>
+    <span style="--c:var(--red)"><code>tpc_labour_online</code> (tuần 1 – 4)</span>
+    <span style="--c:var(--green)"><code>tpc_hr_mo_rong</code> (tuần 5 – 7)</span>
+  </div>
+  <p class="loopnote">Vòng khép lại ở P7: %COL thực tế từ sổ cái cập nhật đơn giá giờ để P4 ước tính sát hơn, lệch quá 1 điểm thì giao việc chỉnh định mức ở P3.</p>
+  <footer><span><b>The Pizza Company</b> · Nhóm 7 · Tuần 5 – 7</span><span class="pg"></span></footer>
+</section>
+
+<!-- 14 P5 kết quả -->
+<section class="slide" aria-label="Kết quả P5">
+  <h2 class="t">P5: đơn nghỉ đã duyệt hiện ngay trên lịch ca của quản lý</h2>
+  <div class="cols c-35-65" style="gap:56px">
+    <ul class="pts ok" style="align-self:start">
+      <li><strong>25 phân bổ</strong> <span>12 ngày phép năm 2026, cộng 1 ngày mỗi tháng</span></li>
+      <li><strong>Duyệt hai cấp</strong> <span>quản lý trực tiếp, rồi cán bộ ngày nghỉ</span></li>
+      <li><strong>Lý Phương Thảo</strong> <span>nghỉ không lương 08 – 09/12, đơn đã duyệt</span></li>
+      <li><strong>Lịch tuần 07 – 13/12</strong> <span>hai ngày nghỉ hiện trên dòng của Thảo</span></li>
+    </ul>
+    <div class="shots2">
+      <figure class="fig"><div class="frame"><img src="assets57/xin_nghi.jpg" alt="Đơn xin nghỉ"></div><figcaption>Đơn nghỉ không lương 08 – 09/12 đã duyệt</figcaption></figure>
+      <figure class="fig"><div class="frame"><img src="assets57/lich_trinh.jpg" alt="Lịch Kế hoạch"></div><figcaption>Ngày nghỉ hiện trên lịch Kế hoạch</figcaption></figure>
+    </div>
+  </div>
+  <footer><span><b>The Pizza Company</b> · Nhóm 7 · Tuần 5 – 7</span><span class="pg"></span></footer>
+</section>
+
+<!-- 15 P6 kết quả -->
+<section class="slide" aria-label="Kết quả P6">
+  <h2 class="t">P6: 25 phiếu đánh giá năm 2025, quỹ lương 2026 tăng 7,04%</h2>
+  <div class="cols c-45-55" style="gap:56px">
+    <div class="stack">
+      <table class="mini">
+        <thead><tr><th>Loại</th><th class="num-c">Người</th><th class="num-c">Quỹ 2025</th><th class="num-c">Quỹ 2026</th></tr></thead>
+        <tbody>
+          <tr><td class="id">A</td><td class="num-c">4</td><td class="num-c">28,2 tr</td><td class="num-c">33,4 tr</td></tr>
+          <tr><td class="id">B</td><td class="num-c">9</td><td class="num-c">92,7 tr</td><td class="num-c">100,1 tr</td></tr>
+          <tr><td class="id">C</td><td class="num-c">9</td><td class="num-c">65,9 tr</td><td class="num-c">68,5 tr</td></tr>
+          <tr><td class="id">D</td><td class="num-c">3</td><td class="num-c">29,8 tr</td><td class="num-c">29,8 tr</td></tr>
+          <tr class="tot"><td>Tổng</td><td class="num-c">25</td><td class="num-c">216,6 tr</td><td class="num-c green">231,8 tr</td></tr>
+        </tbody>
+      </table>
+      <p class="side-note">Chi phí tăng thêm cả năm, gồm 23,5% doanh nghiệp đóng: <strong>225,9 triệu đ</strong>.<br>
+      Ví dụ Thảo: 95,5 điểm, loại A, thăng Tổ trưởng phục vụ. Lương 6,7 triệu lên <strong>8,8 triệu đ</strong> (lương sàn chức danh mới).</p>
+    </div>
+    <div class="shots2">
+      <figure class="fig"><div class="frame"><img src="assets57/cham_diem.jpg" alt="Màn hình chấm điểm"></div><figcaption>Quản lý nhập 4 ô điểm, hệ thống tính phần còn lại</figcaption></figure>
+      <figure class="fig"><div class="frame"><img src="assets57/danh_gia_nhan_vien.jpg" alt="Phiếu đánh giá"></div><figcaption>Phiếu đánh giá của một nhân viên</figcaption></figure>
+    </div>
+  </div>
+  <footer><span><b>The Pizza Company</b> · Nhóm 7 · Tuần 5 – 7</span><span class="pg"></span></footer>
+</section>
+
+<!-- 16 P7 kết quả -->
+<section class="slide" aria-label="Kết quả P7">
+  <h2 class="t">P7: đợt lương tháng 8 sinh 25 bút toán, tổng Nợ TK 622 là 286,3 triệu đ</h2>
+  <div class="cols c-40-60" style="gap:56px">
+    <div class="stack">
+      <table class="mini">
+        <thead><tr><th>Nội dung</th><th>TK</th><th class="num-c">Số tiền (đ)</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>Chi phí lương và DN đóng</td><td>Nợ 622</td><td class="num-c">286.328.575</td></tr>
+          <tr><td>Thực lĩnh phải trả</td><td>Có 334</td><td class="num-c">207.400.025</td></tr>
+          <tr><td>BHXH</td><td>Có 3383</td><td class="num-c">59.120.475</td></tr>
+          <tr><td>BHYT</td><td>Có 3384</td><td class="num-c">10.433.025</td></tr>
+          <tr><td>BHTN</td><td>Có 3386</td><td class="num-c">4.636.900</td></tr>
+          <tr><td>Kinh phí công đoàn</td><td>Có 3382</td><td class="num-c">4.636.900</td></tr>
+          <tr><td>Thuế TNCN</td><td>Có 3335</td><td class="num-c">101.250</td></tr>
+        </tbody>
+      </table>
+      <p class="side-note">Hạch toán theo Thông tư 99/2025/TT-BTC. Nhóm đổi Nợ của 40 quy tắc lương từ 6421 sang <strong>622</strong> để toàn bộ lương cửa hàng vào %COL.</p>
+    </div>
+    <div class="shots3">
+      <figure class="fig"><div class="frame"><img src="assets57/but_toan.jpg" alt="Bút toán lương"></div><figcaption>Bút toán lương đã ghi sổ</figcaption></figure>
+      <figure class="fig"><div class="frame"><img src="assets57/bang_luong.jpg" alt="Đợt lương tháng 8"></div><figcaption>Đợt lương 08/2026, 25 phiếu</figcaption></figure>
+      <figure class="fig"><div class="frame"><img src="assets57/bang_luong_ly_phuong_thao.jpg" alt="Phiếu lương Lý Phương Thảo"></div><figcaption>Phiếu lương của Thảo</figcaption></figure>
+    </div>
+  </div>
+  <footer><span><b>The Pizza Company</b> · Nhóm 7 · Tuần 5 – 7</span><span class="pg"></span></footer>
+</section>
+
+<!-- 17 Đối chiếu %COL -->
+<section class="slide" aria-label="Đối chiếu %COL">
+  <h2 class="t">%COL từ sổ cái là 18,71%, cao hơn ước tính hằng ngày của P4 3,24 điểm</h2>
+  <div class="cols c-40-60" style="gap:56px">
+    <div class="stack">
+      <div class="big2">
+        <div><div class="v">15,47%</div><div class="k">P4 ước tính theo đơn giá 40.254 đ/giờ</div></div>
+        <div><div class="v red">18,71%</div><div class="k">P7 tính từ Nợ TK 622 trên doanh thu tháng 8</div></div>
+      </div>
+      <div class="panel" style="margin-top:12px">
+        <h3>Đọc đúng con số</h3>
+        <ul class="pts" style="gap:14px">
+          <li style="font-size:24px">Đơn giá P4 chưa gồm 23,5% doanh nghiệp đóng, sổ cái đã gồm</li>
+          <li style="font-size:24px">Lương là của 25 nhân sự giả lập, doanh thu là số thật, nên 18,71% chỉ để minh họa cách đối chiếu</li>
+        </ul>
+      </div>
+    </div>
+    <div class="one"><figure class="fig"><div class="frame"><img src="assets57/doi_chieu_col.jpg" alt="Đối chiếu %COL"></div><figcaption>Lệch quá 1 điểm, hệ thống tạo việc cần làm cho quản lý</figcaption></figure></div>
+  </div>
+  <footer><span><b>The Pizza Company</b> · Nhóm 7 · Tuần 5 – 7</span><span class="pg"></span></footer>
+</section>
+
+<!-- 18 Dashboard -->
+<section class="slide" aria-label="Dashboard">
+  <h2 class="t">Dashboard đặt Trước và Sau cạnh nhau: Trước là số thật, Sau là mô phỏng</h2>
+  <div class="cols c-35-65" style="gap:56px">
+    <div class="stack" style="gap:0">
+      <div class="figrow"><span class="v">+20,9%</span><span class="k">Tháng 8 làm 5.882 giờ, định mức 4.863 giờ</span></div>
+      <div class="figrow"><span class="v red">15,47%</span><span class="k">%COL thực tế, 22/31 ngày vượt 13,65%</span></div>
+      <div class="figrow"><span class="v green">12,79%</span><span class="k">%COL nếu xếp theo đề xuất (mô phỏng)</span></div>
+      <div class="figrow"><span class="v">41 tr</span><span class="k">đ/tháng, dư địa từ 1.018 giờ thừa</span></div>
+      <p class="side-note"><strong>Việc cần làm:</strong> cắt giờ thứ Hai và thứ Năm, đào tạo thêm người đứng quầy, dự trù quỹ lương 2026 tăng 7,04%.</p>
+    </div>
+    <div class="one"><figure class="fig"><div class="frame"><img src="assets57/dashboard.jpg" alt="Dashboard Nhân công và %COL"></div><figcaption>Dashboard “Nhân công &amp; %COL: Trước và Sau”, đọc trực tiếp dữ liệu Odoo</figcaption></figure></div>
+  </div>
+  <footer><span><b>The Pizza Company</b> · Nhóm 7 · Tuần 5 – 7</span><span class="pg"></span></footer>
+</section>
+
+<!-- 19 Tổng kết -->
+<section class="slide" aria-label="Tổng kết">
+  <h2 class="t">Đã chạy được trên edu-tpc và những việc còn lại</h2>
+  <div class="cols c-50">
+    <div class="stack">
+      <h3 class="kick tobe" style="margin:0">Đã làm</h3>
+      <ul class="pts ok">
+        <li>Phân hệ <code>tpc_hr_mo_rong</code> nhập và cài được trên Odoo 20</li>
+        <li>P6 tính lương mới khớp bảng Excel lập độc lập</li>
+        <li>P7 ghi sổ 25 bút toán, bên Nợ bằng bên Có</li>
+        <li>Dashboard tự cập nhật từ dữ liệu Odoo</li>
+      </ul>
+    </div>
+    <div class="stack">
+      <h3 class="kick" style="margin:0">Còn lại</h3>
+      <ul class="pts">
+        <li>Ghi sổ bút toán chi lương Nợ 334, Có 112</li>
+        <li>Duyệt 25 phân bổ phép, chạy thử đơn nghỉ tự hoàn tất cấp hai</li>
+        <li>Xác nhận sơ đồ AS-IS của P5 – P7 với cửa hàng và phòng ban</li>
+        <li>Cần bảng lương thật để kiểm chứng số Sau</li>
+      </ul>
+    </div>
+  </div>
+  <footer><span><b>The Pizza Company</b> · Nhóm 7 · Tuần 5 – 7</span><span class="pg"></span></footer>
+</section>
+
+<!-- 20 Cảm ơn -->
+<section class="slide end" aria-label="Cảm ơn">
+  <h2>Cảm ơn thầy<br>đã lắng nghe.</h2>
+  <p>Nhóm 7 · Hệ thống thông tin quản lý · The Pizza Company</p>
+</section>
+</main>
+</div>
+
+<nav class="nav" aria-label="Điều hướng slide">
+  <button id="prev" aria-label="Slide trước"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <button id="next" aria-label="Slide sau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+  <button id="fs" aria-label="Toàn màn hình"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</nav>
+
+<div class="zoom" id="zoom" role="dialog" aria-label="Hình phóng to"></div>
+
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  const slides = [...document.querySelectorAll('.slide')];
+  const bar = document.getElementById('progress');
+  const zoom = document.getElementById('zoom');
+  const zimg = zoom.appendChild(new Image());
+  const n = slides.length;
+  let i = 0;
+
+  slides.forEach((s, k) => { const p = s.querySelector('.pg'); if (p) p.textContent = (k + 1) + ' / ' + n; });
+
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
+  }
+  function go(k) {
+    i = Math.max(0, Math.min(n - 1, k));
+    slides.forEach((s, j) => s.classList.toggle('on', j === i));
+    bar.style.width = ((i + 1) / n * 100) + '%';
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  function closeZoom() { zoom.classList.remove('on'); }
+
+  addEventListener('resize', fit);
+  addEventListener('keydown', e => {
+    if (zoom.classList.contains('on')) { if (['Escape', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); closeZoom(); } return; }
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(i + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(i - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(n - 1);
+    else if (e.key === 'f' || e.key === 'F') toggleFs();
+  });
+  function toggleFs() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen?.();
+  }
+  document.getElementById('prev').onclick = () => go(i - 1);
+  document.getElementById('next').onclick = () => go(i + 1);
+  document.getElementById('fs').onclick = toggleFs;
+
+  document.querySelectorAll('.fig .frame').forEach(f => f.addEventListener('click', () => {
+    const img = f.querySelector('img');
+    zimg.src = img.src; zimg.alt = img.alt;
+    zoom.classList.add('on');
+  }));
+  zoom.addEventListener('click', closeZoom);
+
+  // swipe on touch screens
+  let x0 = null;
+  addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  addEventListener('touchend', e => {
+    if (x0 === null || zoom.classList.contains('on')) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) go(i + (dx < 0 ? 1 : -1));
+    x0 = null;
+  });
+
+  fit();
+  go((parseInt(location.hash.slice(1), 10) || 1) - 1);
+})();
+</script>
+</body>
+</html>
