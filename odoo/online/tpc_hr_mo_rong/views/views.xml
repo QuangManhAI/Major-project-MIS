@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===== P6: màn hình Chấm điểm đánh giá ===== -->
+    <record id="view_appraisal_cham_diem_list" model="ir.ui.view">
+        <field name="name">hr.appraisal.tpc.cham_diem.list</field>
+        <field name="model">hr.appraisal</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="0" decoration-success="x_xep_loai == 'A'" decoration-danger="x_xep_loai == 'D'">
+                <field name="employee_id" readonly="1"/>
+                <field name="department_id" optional="show"/>
+                <field name="job_id" optional="hide"/>
+                <field name="state" optional="hide"/>
+                <field name="x_diem_chuyen_can"/>
+                <field name="x_diem_chat_luong"/>
+                <field name="x_diem_phuc_vu"/>
+                <field name="x_diem_thai_do"/>
+                <field name="x_diem_tong"/>
+                <field name="x_xep_loai"/>
+                <field name="x_job_de_xuat_id" optional="show"/>
+                <field name="x_duoc_thang_chuc" optional="show"/>
+                <field name="x_ty_le_tang" widget="percentage"/>
+                <field name="x_luong_hien_tai" sum="Tổng"/>
+                <field name="x_luong_de_xuat" sum="Tổng"/>
+                <field name="x_chi_phi_tang_nam" sum="Tổng"/>
+                <field name="x_hop_dong_moi" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_appraisal_cham_diem_form" model="ir.ui.view">
+        <field name="name">hr.appraisal.tpc.cham_diem.form</field>
+        <field name="model">hr.appraisal</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <header>
+                    <button name="%(action_tao_hop_dong_moi)d" type="action" string="Tạo hợp đồng lương mới" class="btn-primary"
+                            invisible="state != '3_done' or x_hop_dong_moi"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="employee_id" readonly="1"/></h1></div>
+                    <group>
+                        <group string="Bốn tiêu chí (0–100)">
+                            <field name="x_diem_chuyen_can"/>
+                            <field name="x_diem_chat_luong"/>
+                            <field name="x_diem_phuc_vu"/>
+                            <field name="x_diem_thai_do"/>
+                            <field name="x_diem_tong"/>
+                            <field name="x_xep_loai"/>
+                        </group>
+                        <group string="Lương và thăng chức">
+                            <field name="x_job_de_xuat_id"/>
+                            <field name="x_duoc_thang_chuc"/>
+                            <field name="x_ty_le_tang" widget="percentage"/>
+                            <field name="x_luong_hien_tai"/>
+                            <field name="x_luong_de_xuat"/>
+                            <field name="x_chi_phi_tang_nam"/>
+                            <field name="x_hop_dong_moi"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_appraisal_cham_diem" model="ir.actions.act_window">
+        <field name="name">Chấm điểm đánh giá</field>
+        <field name="res_model">hr.appraisal</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_appraisal_cham_diem_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_appraisal_cham_diem_form')})]"/>
+    </record>
+
+    <!-- ===== P6: thang lương sàn theo chức danh ===== -->
+    <record id="view_job_luong_san_list" model="ir.ui.view">
+        <field name="name">hr.job.tpc.luong_san.list</field>
+        <field name="model">hr.job</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="0">
+                <field name="name" readonly="1"/>
+                <field name="department_id"/>
+                <field name="x_bac"/>
+                <field name="x_luong_san"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_job_luong_san" model="ir.actions.act_window">
+        <field name="name">Thang lương sàn</field>
+        <field name="res_model">hr.job</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_job_luong_san_list"/>
+    </record>
+
+    <!-- ===== P7: Đối chiếu %COL ===== -->
+    <record id="view_col_list" model="ir.ui.view">
+        <field name="name">x_tpc_col_doi_chieu.list</field>
+        <field name="model">x_tpc_col_doi_chieu</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="x_vuot_nguong">
+                <field name="x_name"/>
+                <field name="x_doanh_thu" sum="Tổng"/>
+                <field name="x_chi_phi" sum="Tổng"/>
+                <field name="x_gio_cong" sum="Tổng"/>
+                <field name="x_col_uoc_tinh" widget="percentage"/>
+                <field name="x_col_thuc_te" widget="percentage"/>
+                <field name="x_lech"/>
+                <field name="x_luong_bq_gio"/>
+                <field name="x_vuot_nguong" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_col_form" model="ir.ui.view">
+        <field name="name">x_tpc_col_doi_chieu.form</field>
+        <field name="model">x_tpc_col_doi_chieu</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="%(action_tinh_col_thuc_te)d" type="action" string="Tính %COL thực tế" class="btn-primary"/>
+                    <button name="%(action_ap_luong_bq_gio)d" type="action" string="Áp lương BQ/giờ cho P4" invisible="not x_luong_bq_gio"
+                            confirm="Toàn bộ %COL ước tính hằng ngày của P4 sẽ được tính lại theo mức lương mới. Tiếp tục?"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Lệch &gt; 1 điểm" bg_color="text-bg-danger" invisible="not x_vuot_nguong"/>
+                    <div class="oe_title"><h1><field name="x_name" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="x_company_id"/>
+                            <field name="x_thang"/>
+                            <field name="x_doanh_thu"/>
+                            <field name="x_chi_phi"/>
+                            <field name="x_gio_cong"/>
+                        </group>
+                        <group>
+                            <field name="x_col_uoc_tinh" widget="percentage"/>
+                            <field name="x_col_thuc_te" widget="percentage"/>
+                            <field name="x_lech"/>
+                            <field name="x_vuot_nguong"/>
+                            <field name="x_luong_bq_gio"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_col_doi_chieu" model="ir.actions.act_window">
+        <field name="name">Đối chiếu %COL</field>
+        <field name="res_model">x_tpc_col_doi_chieu</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

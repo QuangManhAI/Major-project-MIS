@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_tpc_col_doi_chieu" name="Đối chiếu %COL (P7)" parent="tpc_labour_online.menu_tpc_root" sequence="30" action="action_col_doi_chieu"/>
+    <menuitem id="menu_tpc_cham_diem" name="Chấm điểm đánh giá (P6)" parent="tpc_labour_online.menu_tpc_root" sequence="40" action="action_appraisal_cham_diem"/>
+    <menuitem id="menu_tpc_luong_san" name="Thang lương sàn" parent="tpc_labour_online.menu_tpc_config" sequence="10" action="action_job_luong_san"/>
+</odoo>

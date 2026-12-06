@@ -1,0 +1,3 @@
+id,name,model_id/id,group_id/id,operation,domain
+access_col_user,Đối chiếu %COL: nhân viên chỉ đọc,model_x_tpc_col_doi_chieu,base.group_user,r,
+access_col_hr,Đối chiếu %COL: nhân sự toàn quyền,model_x_tpc_col_doi_chieu,hr.group_hr_user,crud,

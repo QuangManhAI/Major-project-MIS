@@ -17,3 +17,5 @@ bao_cao_tuan_1_4/main.log
 !odoo/online/mau_nhap_du_bao_online.xlsx
 !odoo/data/mau_nhap_du_bao_tpc.xlsx
 !odoo/online/elearning/*.xlsx
+*.zip
+*.docx

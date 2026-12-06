@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- P5: đơn nghỉ từ 3 ngày trở xuống được hệ thống tự hoàn tất cấp hai -->
+    <record id="action_leave_auto_validate" model="ir.actions.server">
+        <field name="name">TPC: tự hoàn tất cấp hai đơn nghỉ ≤ 3 ngày</field>
+        <field name="model_id" ref="hr_holidays.model_hr_leave"/>
+        <field name="state">code</field>
+        <field name="code">for rec in records.filtered(lambda r: r.state == 'validate1' and r.number_of_days &lt;= 3):
+    rec.sudo().action_validate()
+    rec.message_post(body='Đơn từ 3 ngày trở xuống: hệ thống tự hoàn tất cấp hai (tpc_hr_mo_rong).')</field>
+    </record>
+    <record id="automation_leave_auto_validate" model="base.automation">
+        <field name="name">TPC: tự hoàn tất cấp hai đơn nghỉ ≤ 3 ngày</field>
+        <field name="model_id" ref="hr_holidays.model_hr_leave"/>
+        <field name="trigger">on_create_or_write</field>
+        <field name="filter_domain">[('state', '=', 'validate1'), ('number_of_days', '&lt;=', 3)]</field>
+        <field name="action_server_ids" eval="[(4, ref('action_leave_auto_validate'))]"/>
+    </record>
+</odoo>
