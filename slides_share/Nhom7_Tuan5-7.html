@@ -978,15 +978,15 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .88em;
       </div>
     </div>
     <div class="stack">
-      <h3 class="kick tobe" style="margin:0">Vận hành mỗi tuần trên Odoo</h3>
-      <ol class="steps">
-        <li><strong>Chủ nhật</strong> cập nhật doanh thu, huấn luyện lại mô hình dưới 10 giây</li>
-        <li>Ghi dự báo 7 ngày vào <code>x_tpc_forecast</code>, P3 tự tính giờ công đề xuất</li>
-        <li>Dựng nhu cầu giờ × vai trò, đọc nhân viên từ Odoo, giải CP-SAT</li>
-        <li>Ghi <strong>ca nháp</strong> vào Planning, quản lý chỉnh rồi bấm Publish</li>
-        <li><strong>23:00</strong> hằng ngày P4 tính %COL thực tế và cảnh báo</li>
+      <h3 class="kick tobe" style="margin:0">Đã chạy thật trên Odoo: tuần 31/08 – 06/09</h3>
+      <ol class="steps" style="gap:14px">
+        <li style="font-size:24px"><strong>CN 30/08</strong> huấn luyện lại mô hình, dự báo 7 ngày. Ngày 31/08: ML 59,7 tr, TPC 28,0 tr, thực tế <strong>54,5 tr</strong></li>
+        <li style="font-size:24px">Ghi dự báo 01 – 06/09 vào <code>x_tpc_forecast</code>, P3 tự tính giờ đề xuất</li>
+        <li style="font-size:24px">CP-SAT xếp <strong>249 ca</strong> cho 42 nhân viên, tối ưu trong 2,5 giây, %COL kế hoạch 13,00%</li>
+        <li style="font-size:24px">Ghi <strong>ca nháp</strong> vào Planning, quản lý chỉnh rồi bấm Publish</li>
+        <li style="font-size:24px"><strong>23:00</strong> hằng ngày P4 tính %COL thực tế và cảnh báo</li>
       </ol>
-      <p class="side-note">Hai mô hình chỉ hỗ trợ ra quyết định. Quản lý vẫn là người duyệt lịch, chấm công và lương vẫn chạy trên Odoo.</p>
+      <p class="side-note" style="margin-top:8px">Cả quy trình là một lệnh chạy mỗi chủ nhật: <code style="white-space:nowrap">van_hanh_tuan.py</code>. Quản lý vẫn là người duyệt lịch.</p>
     </div>
   </div>
   <footer><span><b>The Pizza Company</b> · Nhóm 7 · Tuần 5 – 7</span><span class="pg"></span></footer>
