@@ -1,0 +1,6 @@
+Phương án,Giờ công (cả quản lý),Chi phí (tr.đ),%COL,Thiếu người (người·giờ),Thừa người (người·giờ),Giờ cao điểm thiếu ≥1 người
+Lịch Odoo,1619.0,65.17,19.99,301.73,749.43,196.0
+Thực tế TPC (Actual WH),1331.45,53.6,16.44,,,
+Tối ưu – dự báo TPC,1220.0,49.11,15.07,74.22,122.91,22.0
+Tối ưu – dự báo ML,1253.0,50.44,15.47,65.72,147.42,16.0
+Tối ưu – biết trước (tham chiếu),1222.0,49.19,15.09,55.91,106.61,14.0

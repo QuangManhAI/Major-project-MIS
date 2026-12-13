@@ -1,14 +1,54 @@
-# Python >= 3.10
-# Cài đặt: pip install -r requirements.txt
+# Python >= 3.10 (khuyến nghị 3.12)
+# Cài đặt:
+#   python3.12 -m venv .venv
+#   .venv/bin/pip install -r requirements.txt
+#   .venv/bin/playwright install chromium   # chỉ khi cần chụp màn hình Odoo
 
-# Vẽ sơ đồ BPMN/UML và biểu đồ phân tích (bao_cao_tuan_1_4/scripts)
+# ---------------------------------------------------------------
+# Báo cáo, sơ đồ, xử lý dữ liệu (bao_cao_tuan_1_4/scripts, odoo/scripts)
+# ---------------------------------------------------------------
 matplotlib>=3.7
 numpy>=1.24
-
-# Đọc và xử lý Data_do_an.xlsx (data_prep.py, charts.py)
 pandas>=2.0
 openpyxl>=3.1
+playwright>=1.40          # odoo/scripts/screenshots.py
 
-# Chụp màn hình Odoo cho báo cáo (odoo/scripts/screenshots.py)
-# Sau khi cài cần chạy thêm: playwright install chromium
-playwright>=1.40
+# ---------------------------------------------------------------
+# copilot/odoo_client.py: gọi Odoo MCP (JSON-RPC), đọc key từ .env
+# ---------------------------------------------------------------
+requests>=2.31
+httpx>=0.27
+python-dotenv>=1.0
+
+# ---------------------------------------------------------------
+# [1] copilot/forecast: dự báo nhu cầu theo giờ/ngày
+# ---------------------------------------------------------------
+prophet>=1.1.5
+lightgbm>=4.3             # macOS cần thêm: brew install libomp
+scikit-learn>=1.4         # MAPE/RMSE, TimeSeriesSplit, các mô hình ML
+xgboost>=2.0
+catboost>=1.2
+holidays>=0.50            # ngày lễ Việt Nam cho tính mùa vụ
+
+# ---------------------------------------------------------------
+# [2] copilot/scheduler: tối ưu xếp ca bằng CP-SAT
+# ---------------------------------------------------------------
+ortools>=9.10
+
+# ---------------------------------------------------------------
+# [3] copilot/dashboard: dashboard %COL + cảnh báo
+# ---------------------------------------------------------------
+streamlit>=1.35
+plotly>=5.20
+
+# ---------------------------------------------------------------
+# [4] copilot/assistant: trợ lý AI chat với dữ liệu Odoo
+# ---------------------------------------------------------------
+anthropic>=0.40
+mcp>=1.0                  # client MCP chính thức (tuỳ chọn, thay cho gọi JSON-RPC tay)
+
+# ---------------------------------------------------------------
+# Notebook (notebooks/)
+# ---------------------------------------------------------------
+jupyter>=1.0
+ipykernel>=6.29

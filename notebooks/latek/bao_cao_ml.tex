@@ -1,0 +1,780 @@
+% Báo cáo: Dự báo doanh thu ngày bằng Machine Learning cho The Pizza Company
+% Biên dịch: xelatex bao_cao_ml.tex (chạy 2 lần để có mục lục)
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setmonofont{Menlo}[Scale=0.85]
+
+\usepackage[left=3cm,right=2cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+\onehalfspacing
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{4pt}
+
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\abstractname}{Tóm tắt}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\captionsetup{font=small,labelfont=bf}
+
+\definecolor{tpcgreen}{HTML}{2E7D32}
+\definecolor{tpcred}{HTML}{C62828}
+\definecolor{codebg}{HTML}{F6F8FA}
+\definecolor{good}{HTML}{E8F5E9}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  frame=single, rulecolor=\color{gray!40},
+  keywordstyle=\color{blue!70!black}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{tpcred},
+  showstringspaces=false, breaklines=true,
+  columns=fullflexible, keepspaces=true,
+  language=Python, xleftmargin=4pt, xrightmargin=4pt,
+}
+
+\newtcolorbox{keybox}[1]{colback=good,colframe=tpcgreen,fonttitle=\bfseries,title=#1,arc=2pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Dự báo doanh thu và tối ưu xếp ca – TPC}
+\fancyhead[R]{\small Nhóm 7 – HTTTQL}
+\fancyfoot[C]{\thepage}
+
+\newcommand{\up}[1]{\textcolor{tpcgreen}{\textbf{#1}}}
+
+\begin{document}
+
+% ================================================================ Trang bìa
+\begin{titlepage}
+\centering
+{\normalsize\bfseries TRƯỜNG ĐẠI HỌC GIAO THÔNG VẬN TẢI THÀNH PHỐ HỒ CHÍ MINH\par}
+{\normalsize\bfseries VIỆN ĐÀO TẠO CHẤT LƯỢNG CAO\par}
+\vspace{0.5cm}
+{-{}-{}-oOo-{}-{}-\par}
+\vspace{2.5cm}
+{\Large\bfseries ĐỒ ÁN THỰC TẾ HỆ THỐNG THÔNG TIN QUẢN LÝ\par}
+\vspace{0.4cm}
+{\large Phụ lục kỹ thuật\par}
+\vspace{1.5cm}
+{\Large\bfseries\color{tpcred} DỰ BÁO DOANH THU BẰNG MACHINE LEARNING\\[6pt]
+VÀ TỐI ƯU XẾP CA TỰ ĐỘNG BẰNG CP-SAT\\[6pt]
+CHO CHUỖI NHÀ HÀNG THE PIZZA COMPANY\par}
+\vspace{2cm}
+\begin{tabular}{rl}
+\textbf{Thuộc đề tài:} & \makecell[l]{Thiết kế hệ thống quản lý nhân sự cấp cửa hàng trên nền tảng\\ Odoo cho chuỗi nhà hàng The Pizza Company} \\[16pt]
+\textbf{Phạm vi:} & Quy trình P3 (xếp ca) và P4 (theo dõi \%COL) \\[6pt]
+\textbf{Nhóm:} & 7 \\
+\end{tabular}
+\vfill
+{\large TP. Hồ Chí Minh, tháng 12 năm 2026\par}
+\end{titlepage}
+
+% ================================================================ Tóm tắt
+\begin{abstract}
+\noindent
+Trong hệ thống Odoo của đề tài, giờ công đề xuất cho mỗi ngày được tính trực tiếp từ \emph{doanh thu dự báo}. Hiện nay doanh thu dự báo do cửa hàng The Pizza Company (TPC) tự lập trên Excel. Báo cáo này xây dựng mô hình Machine Learning dự báo doanh thu ngày trước 7 ngày, từ 608 ngày dữ liệu bán hàng thực tế (01/2025 – 08/2026). Nhóm so sánh 14 thuật toán thuộc 4 nhóm bằng phương pháp \emph{Time Series K-Fold}, theo dõi biểu đồ loss để kiểm soát quá khớp, rồi chọn mô hình \textbf{Extra Trees học trên log doanh thu}.
+
+Trên tập kiểm thử độc lập tháng 6–8/2026, so với dự báo hiện tại của TPC, mô hình:
+\begin{itemize}[nosep]
+  \item giảm \up{12,3\%} sai số dự báo ngày (MAPE 12,61\% $\rightarrow$ 11,05\%);
+  \item giảm \up{58,9\%} độ lệch hệ thống của dự báo;
+  \item giảm \up{36,4\%} số ngày xếp thiếu người (33 $\rightarrow$ 21 ngày);
+  \item đưa \%COL kế hoạch về sát định mức 13,65\% hơn: độ chênh so với định mức giảm \up{59\%}.
+\end{itemize}
+So với baseline thống kê (Seasonal Naive), mô hình giảm \up{27,3\%} sai số dự báo ngày, có ý nghĩa thống kê ở mức tin cậy 95\%.
+
+Từ dự báo ngày, nhóm dựng tiếp \textbf{mô hình nhu cầu theo giờ × vai trò} và bài toán \textbf{tối ưu xếp ca bằng Google OR-Tools CP-SAT} cho 42 nhân viên, với 7 ràng buộc về hợp đồng, luật lao động và vận hành. Trên tuần thử nghiệm 03–09/08/2026, so với lịch ca hiện có trong Odoo Planning, lịch tối ưu:
+\begin{itemize}[nosep]
+  \item giảm \up{22,6\%} giờ công, \%COL từ 20,0\% xuống 15,5\%;
+  \item giảm \up{78,2\%} người·giờ thiếu người và \up{80,3\%} người·giờ thừa người;
+  \item giảm \up{91,8\%} số giờ cao điểm bị thiếu người (196 $\rightarrow$ 16 giờ).
+\end{itemize}
+So với giờ công cửa hàng đã dùng thực tế, lịch tối ưu tiết kiệm \up{5,9\%} giờ công, tức khoảng 3,2 triệu đồng mỗi tuần. Bài toán được giải tới \textbf{lời giải tối ưu} chỉ trong vài giây.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% ================================================================ 1
+\section{Mục đích và bối cảnh}
+
+\subsection{Vị trí trong hệ thống quản lý nhân sự}
+
+Đề tài xây dựng hệ thống quản lý nhân sự cấp cửa hàng trên Odoo cho 7 quy trình: tuyển dụng (P1), đào tạo (P2), \textbf{xếp ca (P3)}, \textbf{chấm công và theo dõi \%COL (P4)}, nghỉ phép (P5), đánh giá và tăng lương (P6), tính lương và ghi nhận chi phí (P7). Ở P3, hệ thống tính giờ công đề xuất cho từng ngày theo công thức định mức:
+\begin{equation}
+\text{Giờ công đề xuất} = \frac{\text{Doanh thu dự báo} \times 13{,}65\%}{40.254\ \text{đ/giờ}}
+\label{eq:wh}
+\end{equation}
+trong đó 13,65\% là tỷ lệ chi phí nhân công trên doanh thu (\%COL) mà TPC giao cho cửa hàng, và 40.254 đ/giờ là đơn giá giờ công bình quân.
+
+Công thức~\eqref{eq:wh} cho thấy \textbf{chất lượng của lịch ca và \%COL phụ thuộc trực tiếp vào chất lượng dự báo doanh thu}. Dự báo thấp hơn thực tế dẫn tới xếp thiếu người, ảnh hưởng chất lượng phục vụ. Dự báo cao hơn thực tế dẫn tới thừa người, đẩy \%COL vượt định mức.
+
+\subsection{Mục tiêu}
+
+\begin{enumerate}[nosep]
+  \item Xây dựng mô hình Machine Learning dự báo doanh thu ngày cho \textbf{7 ngày tới}, đúng chu kỳ lập lịch ca hằng tuần.
+  \item So sánh khách quan nhiều thuật toán để chọn ra mô hình phù hợp nhất với dữ liệu của TPC.
+  \item Định lượng mức cải thiện so với \textbf{dự báo hiện tại của doanh nghiệp} và so với baseline thống kê.
+  \item Quy kết quả ra tác động nghiệp vụ: giờ công, \%COL, số ngày thiếu người.
+  \item Từ dự báo, \textbf{tự động lập lịch ca tối ưu} theo giờ và vai trò cho từng nhân viên, thay cho lịch ca cố định (mục~\ref{sec:xepca}).
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\fbox{\parbox{0.92\linewidth}{\centering\small
+\textbf{Dữ liệu bán hàng} $\rightarrow$ \textbf{Mô hình ML} (huấn luyện lại mỗi chủ nhật) $\rightarrow$ \textbf{Doanh thu dự báo 7 ngày} $\rightarrow$
+\texttt{x\_tpc\_forecast} trên Odoo $\rightarrow$ \textbf{Nhu cầu theo giờ × vai trò} $\rightarrow$ \textbf{CP-SAT xếp ca tối ưu} $\rightarrow$ \textbf{Odoo Planning} $\rightarrow$ \textbf{Cảnh báo \%COL}}}
+\caption{Vị trí của mô hình dự báo và mô hình xếp ca trong luồng P3–P4 của hệ thống Odoo}
+\label{fig:flow}
+\end{figure}
+
+% ================================================================ 2
+\section{Dữ liệu}
+
+\subsection{Nguồn và cấu trúc}
+
+Dữ liệu do TPC cung cấp trong tệp \texttt{Data\_do\_an.xlsx}, sheet \texttt{Sales data}. Mỗi dòng là một ngày của một cửa hàng. Sheet gồm hai khối cột đặt cạnh nhau (Bảng~\ref{tab:data}).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}lXr@{}}
+\toprule
+\textbf{Khối} & \textbf{Nội dung} & \textbf{Số ngày} \\
+\midrule
+Năm 2025 & Doanh thu và số bill theo 5 kênh: ăn tại chỗ, giao hàng, mang đi online, mang đi tại quầy, app giao đồ ăn & 365 \\
+Năm 2026 & Như trên, thêm số khách, \textbf{dự báo doanh thu của TPC}, giờ công định mức, giờ công thực tế, \%COL & 243 \\
+\midrule
+\textbf{Tổng} & 01/01/2025 – 31/08/2026, không thiếu ngày, không trùng ngày & \textbf{608} \\
+\bottomrule
+\end{tabularx}
+\caption{Cấu trúc dữ liệu sử dụng}
+\label{tab:data}
+\end{table}
+
+\textbf{Làm sạch:} bỏ các dòng tổng ở cuối sheet và các ngày chưa phát sinh doanh thu (từ 01/09/2026), ép kiểu ngày và kiểu số, ghép hai năm thành một chuỗi thời gian liên tục. Tổng doanh thu 5 kênh khớp cột \emph{Total Sales} ở toàn bộ 608 ngày.
+
+\textbf{Bảo vệ dữ liệu cá nhân:} sheet \texttt{BO} chứa tên, số điện thoại khách hàng và ngày sinh của trẻ em. Mô hình \textbf{không sử dụng} sheet này.
+
+\subsection{Khám phá dữ liệu}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{doanh_thu_ngay.png}
+\caption{Doanh thu ngày 01/2025 – 08/2026. Vùng tô màu là tập kiểm thử.}
+\label{fig:series}
+\end{figure}
+
+Doanh thu trung bình khoảng 49,3 triệu đồng/ngày và dao động mạnh, từ 13 đến 131 triệu đồng. Tính mùa vụ trong tuần rất rõ (Hình~\ref{fig:dow}): chủ nhật cao gấp khoảng \textbf{2,4 lần} thứ hai. Các ngày lễ và Tết tạo ra những đỉnh đột biến.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.42\linewidth}
+  \includegraphics[width=\linewidth]{mua_vu_thu.png}
+  \caption{Doanh thu trung bình theo thứ}
+  \label{fig:dow}
+\end{subfigure}\hfill
+\begin{subfigure}{0.56\linewidth}
+  \includegraphics[width=\linewidth]{tpc_vs_thuc_te.png}
+  \caption{Dự báo của TPC so với thực tế, 2026}
+  \label{fig:tpc}
+\end{subfigure}
+\caption{Tính mùa vụ trong tuần và chất lượng dự báo hiện tại}
+\end{figure}
+
+Dự báo hiện tại của TPC (Hình~\ref{fig:tpc}) có MAPE 15,2\% trong 8 tháng đầu năm 2026 và có xu hướng \textbf{thấp hơn thực tế}. Đây là nguyên nhân dẫn tới các ngày xếp thiếu người.
+
+% ================================================================ 3
+\section{Phương pháp}
+
+\subsection{Tạo đặc trưng}
+
+Mô hình nhận 18 đặc trưng (Bảng~\ref{tab:feat}). Nguyên tắc quan trọng nhất là \textbf{không rò rỉ dữ liệu}: khi lập lịch vào chủ nhật, quản lý chưa biết doanh thu tuần tới, nên mọi đặc trưng lấy từ doanh thu quá khứ đều \textbf{lùi ít nhất 7 ngày}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Nhóm} & \textbf{Đặc trưng} \\
+\midrule
+Lịch & thứ trong tuần, tháng, ngày, tuần trong năm, cuối tuần \\
+Ngày đặc biệt & ngày lễ Việt Nam, khoảng $\pm$7 ngày quanh Tết, 14/2, 8/3, 1/6, 20/10, 20/11, Giáng sinh, ngày lương \\
+Trễ (lag) & doanh thu cùng thứ 1, 2, 3, 4 tuần trước; cùng thứ 52 tuần trước \\
+Trượt & trung bình 7 ngày, trung bình và độ lệch chuẩn 28 ngày (tính đến 7 ngày trước) \\
+Tổng hợp & trung bình 4 tuần gần nhất của cùng thứ \\
+\bottomrule
+\end{tabularx}
+\caption{Các nhóm đặc trưng đầu vào}
+\label{tab:feat}
+\end{table}
+
+\subsection{Chiến lược đánh giá: Time Series K-Fold}
+
+Với dữ liệu chuỗi thời gian, K-Fold thông thường (xáo trộn ngẫu nhiên) cho mô hình học dữ liệu tương lai để ``dự báo'' quá khứ, nên kết quả lạc quan hơn thực tế. Nhóm dùng \textbf{TimeSeriesSplit} 5 fold: mỗi fold huấn luyện trên toàn bộ quá khứ và kiểm tra trên 6 tuần ngay sau đó (Hình~\ref{fig:kfold}). Tháng 6–8/2026 được \textbf{cất riêng làm tập kiểm thử}, chỉ dùng một lần ở bước đánh giá cuối.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{time_series_kfold.png}
+\caption{Time Series K-Fold: huấn luyện (xanh), kiểm định (cam), kiểm thử độc lập (xám)}
+\label{fig:kfold}
+\end{figure}
+
+Thử nghiệm đối chứng xác nhận lập luận trên: với cả 3 thuật toán tốt nhất, K-Fold xáo trộn cho MAPE thấp hơn TimeSeriesSplit (thấp hơn tới 1,0 điểm \% với XGBoost). Như vậy nếu dùng K-Fold thông thường, kết quả báo cáo sẽ tốt hơn thực tế.
+
+\subsection{Chỉ số đánh giá}
+
+Chỉ số chính là \textbf{MAPE} (Mean Absolute Percentage Error), cho biết trung bình mỗi ngày dự báo lệch bao nhiêu phần trăm so với thực tế. \textbf{MAPE càng thấp càng tốt.}
+\begin{equation}
+\text{MAPE} = \frac{100\%}{n}\sum_{t=1}^{n}\frac{|y_t - \hat{y}_t|}{y_t}
+\end{equation}
+MAPE được chọn vì quản lý cửa hàng đọc hiểu ngay, và vì sai số doanh thu $x\%$ chuyển thẳng thành sai số giờ công $x\%$ theo công thức~\eqref{eq:wh}. Đi kèm là MAE (lệch bao nhiêu triệu đồng mỗi ngày) và Bias (độ lệch hệ thống: âm là dự báo thấp, dẫn tới thiếu người).
+
+\subsection{Các thuật toán so sánh}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Nhóm} & \textbf{Thuật toán} \\
+\midrule
+Baseline thống kê & Seasonal Naive: doanh thu = cùng thứ tuần trước \\
+Tuyến tính & Linear Regression, Ridge, Lasso, ElasticNet \\
+Khoảng cách / kernel & K-Nearest Neighbors, Support Vector Regression \\
+Cây và ensemble & Decision Tree, Random Forest, Extra Trees, Gradient Boosting, XGBoost, LightGBM, CatBoost \\
+Mạng nơ-ron & Multi-Layer Perceptron (32, 16) \\
+\bottomrule
+\end{tabularx}
+\caption{14 thuật toán Machine Learning và baseline}
+\label{tab:algos}
+\end{table}
+
+Các mô hình nhạy với thang đo (tuyến tính, KNN, SVR, MLP) được chuẩn hóa đầu vào, mã hóa one-hot thứ và tháng, chuẩn hóa cả biến mục tiêu. Các mô hình cây dùng đặc trưng gốc.
+
+% ================================================================ 4
+\section{Thực nghiệm}
+
+\subsection{So sánh 14 thuật toán}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}rllcc@{}}
+\toprule
+\textbf{Hạng} & \textbf{Thuật toán} & \textbf{Nhóm} & \textbf{MAPE CV (\%)} & \textbf{Độ lệch chuẩn} \\
+\midrule
+\rowcolor{good} 1 & CatBoost & Cây và ensemble & 16,78 & 2,76 \\
+\rowcolor{good} 2 & Extra Trees & Cây và ensemble & 17,02 & 3,07 \\
+\rowcolor{good} 3 & XGBoost & Cây và ensemble & 17,18 & 2,63 \\
+4 & Gradient Boosting & Cây và ensemble & 17,24 & 1,87 \\
+5 & Ridge & Tuyến tính & 17,64 & 3,17 \\
+6 & Lasso & Tuyến tính & 17,77 & 2,51 \\
+7 & ElasticNet & Tuyến tính & 18,07 & 2,35 \\
+8 & Linear Regression & Tuyến tính & 18,10 & 5,65 \\
+9 & Random Forest & Cây và ensemble & 18,59 & 3,28 \\
+10 & KNN & Khoảng cách / kernel & 18,96 & 3,07 \\
+11 & LightGBM & Cây và ensemble & 21,37 & 3,53 \\
+12 & SVR & Khoảng cách / kernel & 22,17 & 5,72 \\
+13 & Decision Tree & Cây và ensemble & 22,18 & 4,77 \\
+14 & MLP & Mạng nơ-ron & 22,39 & 2,69 \\
+\midrule
+-- & Seasonal Naive & Baseline & 24,50 & 7,30 \\
+\bottomrule
+\end{tabular}
+\caption{Kết quả Time Series K-Fold 5 fold với tham số mặc định (MAPE càng thấp càng tốt)}
+\label{tab:cv}
+\end{table}
+
+\textbf{Cả 14 thuật toán đều tốt hơn baseline thống kê}, và nhóm cây/boosting dẫn đầu. Mạng nơ-ron MLP xếp cuối: với khoảng 600 điểm dữ liệu, mô hình nhiều tham số dễ quá khớp. Đây cũng là lý do nhóm không dùng Deep Learning (LSTM, Transformer).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{cv_boxplot.png}
+\caption{Phân bố MAPE qua 5 fold. Đường đứt nét là baseline Seasonal Naive.}
+\label{fig:box}
+\end{figure}
+
+\subsection{Biểu đồ loss}
+
+Biểu đồ loss theo số vòng lặp cho biết mô hình nên dừng học ở đâu. Ở cả 4 thuật toán boosting (Hình~\ref{fig:lossb}), loss trên tập huấn luyện giảm liên tục, còn loss trên tập kiểm định đạt đáy ở khoảng \textbf{110–300 cây} rồi tăng nhẹ trở lại, là dấu hiệu bắt đầu quá khớp. Mạng MLP (Hình~\ref{fig:lossm}) đạt đáy ở khoảng epoch 126. Kết quả này được dùng để giới hạn khoảng tìm kiếm số vòng ở bước tinh chỉnh.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{loss_boosting.png}
+\caption{Biểu đồ loss nhóm boosting, trung bình 5 fold. Vùng mờ là $\pm$1 độ lệch chuẩn.}
+\label{fig:lossb}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{loss_mlp.png}
+\caption{Mạng nơ-ron MLP: training loss (trái) và MAPE train/validation theo epoch (phải)}
+\label{fig:lossm}
+\end{figure}
+
+\subsection{Tinh chỉnh và chọn mô hình}
+
+Top 3 thuật toán được tinh chỉnh siêu tham số bằng \texttt{RandomizedSearchCV} (30 tổ hợp, cùng TimeSeriesSplit). Mỗi thuật toán thử hai phiên bản: học trên doanh thu gốc và học trên \textbf{log(doanh thu)}. Học trên log khiến mô hình tối ưu theo sai số tương đối, đúng với cách MAPE đánh giá.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\textbf{Thuật toán} & \textbf{Biến mục tiêu} & \textbf{MAPE mặc định} & \textbf{MAPE sau tinh chỉnh} & \textbf{Cải thiện} \\
+\midrule
+\rowcolor{good} \textbf{Extra Trees} & \textbf{log} & 17,02 & \textbf{15,97} & \up{$-$6,2\%} \\
+Extra Trees & gốc & 17,02 & 15,99 & $-$6,1\% \\
+CatBoost & log & 16,78 & 16,22 & $-$3,3\% \\
+XGBoost & log & 17,18 & 16,37 & $-$4,7\% \\
+CatBoost & gốc & 16,78 & 16,46 & $-$1,9\% \\
+XGBoost & gốc & 17,18 & 16,93 & $-$1,5\% \\
+\bottomrule
+\end{tabular}
+\caption{Kết quả tinh chỉnh (MAPE cross-validation, \%)}
+\label{tab:tune}
+\end{table}
+
+\begin{keybox}{Mô hình được chọn}
+\textbf{Extra Trees Regressor học trên log(doanh thu)}: 587 cây, độ sâu tối đa 12, tối thiểu 2 mẫu mỗi lá, mỗi lần chia nhánh xét 62\% số đặc trưng. Đây là mô hình đơn, \textbf{không dùng dự báo của TPC làm đầu vào}. Khi triển khai, mô hình được huấn luyện lại mỗi chủ nhật với dữ liệu mới nhất (walk-forward).
+\end{keybox}
+
+\subsection{Mã nguồn chính}
+
+Toàn bộ mã nằm trong \texttt{notebooks/machine\_learning.ipynb}, viết bằng Python với pandas, scikit-learn, XGBoost, LightGBM, CatBoost. Các đoạn mã cốt lõi:
+
+\noindent\textbf{Tạo đặc trưng không rò rỉ dữ liệu.}\par\nopagebreak
+\begin{lstlisting}
+def build_features(s, horizon=7):
+    X = pd.DataFrame(index=s.index)
+    X["dow"] = s.index.day_of_week
+    X["is_weekend"] = (s.index.day_of_week >= 5).astype(int)
+    for lag in [7, 14, 21, 28]:              # only information >= 7 days old
+        X[f"lag_{lag}"] = s.shift(lag)
+    X["lag_364"] = s.shift(364)              # same weekday last year
+    base = s.shift(horizon)
+    X["roll28_mean"] = base.rolling(28).mean()
+    X["same_dow_mean_4w"] = X[["lag_7", "lag_14", "lag_21", "lag_28"]].mean(axis=1)
+    ...
+    return X
+\end{lstlisting}
+
+\noindent\textbf{Time Series K-Fold.}\par\nopagebreak
+\begin{lstlisting}
+tscv = TimeSeriesSplit(n_splits=5, test_size=42)    # 5 folds x 6 weeks
+def cross_validate_ts(model, X, y, cv=tscv):
+    rows = []
+    for k, (tr, va) in enumerate(cv.split(X), 1):
+        m = clone(model).fit(X.iloc[tr], y.iloc[tr])
+        rows.append({"fold": k, **metrics(y.iloc[va], m.predict(X.iloc[va]))})
+    return pd.DataFrame(rows)
+\end{lstlisting}
+
+\noindent\textbf{Mô hình được chọn: Extra Trees trên log doanh thu.}\par\nopagebreak
+\begin{lstlisting}
+model = TransformedTargetRegressor(
+    regressor=make_pipeline(
+        SimpleImputer(strategy="median"),
+        ExtraTreesRegressor(n_estimators=587, max_depth=12, min_samples_leaf=2,
+                            max_features=0.6153, random_state=42)),
+    func=np.log, inverse_func=np.exp)
+\end{lstlisting}
+
+\noindent\textbf{Walk-forward: huấn luyện lại mỗi chủ nhật, dự báo tuần sau.}\par\nopagebreak
+\begin{lstlisting}
+def walk_forward(model):
+    out = []
+    for monday in pd.date_range(TEST_START, TEST_END, freq="W-MON"):
+        sunday = monday - pd.Timedelta(days=1)
+        week = X_all.loc[monday: monday + pd.Timedelta(days=6)].index
+        m = clone(model).fit(X_all.loc[:sunday], y_all.loc[:sunday])
+        out.append(pd.Series(m.predict(X_all.loc[week]), index=week))
+    return pd.concat(out)
+\end{lstlisting}
+
+% ================================================================ 5
+\section{Kết quả}
+
+\subsection{Dự báo trên tập kiểm thử}
+
+Tập kiểm thử gồm 92 ngày từ 01/06 đến 31/08/2026, mô hình chưa từng thấy trong quá trình chọn và tinh chỉnh. Hình~\ref{fig:test} cho thấy dự báo của mô hình bám sát doanh thu thực tế hơn, đặc biệt ở \textbf{các ngày trong tuần (thứ hai đến thứ sáu)}: tại đây dự báo của TPC thấp hơn thực tế 9,0\%, còn mô hình đưa sai số dự báo ngày thường từ 14,8\% xuống \textbf{12,1\%}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{test_forecast.png}
+\caption{Doanh thu thực tế, dự báo TPC và dự báo của mô hình, tháng 6–8/2026}
+\label{fig:test}
+\end{figure}
+
+\subsection{So sánh với dự báo của doanh nghiệp}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Chỉ số (theo ngày)} & \textbf{Dự báo TPC} & \textbf{Mô hình ML} & \textbf{Thay đổi} \\
+\midrule
+Sai số dự báo ngày, MAPE & 12,61\% & \textbf{11,05\%} & \up{$-$12,3\%} \\
+Sai số tuyệt đối mỗi ngày, MAE & 6,36 triệu đ & \textbf{5,84 triệu đ} & \up{$-$8,2\%} \\
+Độ lệch hệ thống, |Bias| & 6,07\% & \textbf{2,49\%} & \up{$-$58,9\%} \\
+Số ngày xếp thiếu người ($>$10\%) & 33 ngày & \textbf{21 ngày} & \up{$-$36,4\%} \\
+Chênh lệch \%COL so với định mức 13,65\% & 0,83 điểm & \textbf{0,34 điểm} & \up{$-$59,0\%} \\
+\bottomrule
+\end{tabular}
+\caption{Mô hình Machine Learning so với dự báo hiện tại của TPC, tập kiểm thử 06–08/2026}
+\label{tab:delta}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{delta_vs_tpc.png}
+\caption{Mức cải thiện của mô hình so với dự báo của TPC (âm là tốt hơn)}
+\label{fig:delta}
+\end{figure}
+
+\begin{keybox}{Kết quả chính}
+So với dự báo hiện tại của doanh nghiệp, mô hình Machine Learning \textbf{giảm 12,3\% sai số dự báo ngày}, \textbf{giảm 58,9\% độ lệch hệ thống} và \textbf{giảm 36,4\% số ngày xếp thiếu người}, đồng thời đưa \%COL kế hoạch về sát định mức 13,65\%.
+\end{keybox}
+
+\subsection{So sánh với baseline thống kê}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Chỉ số (theo ngày)} & \textbf{Seasonal Naive} & \textbf{Mô hình ML} & \textbf{Thay đổi} \\
+\midrule
+MAPE & 15,19\% & \textbf{11,05\%} & \up{$-$27,3\%} \\
+MAE & 7,24 triệu đ & \textbf{5,84 triệu đ} & \up{$-$19,4\%} \\
+RMSE & 10,93 triệu đ & \textbf{9,43 triệu đ} & \up{$-$13,7\%} \\
+\bottomrule
+\end{tabular}
+\caption{Mô hình Machine Learning so với baseline Seasonal Naive}
+\label{tab:naive}
+\end{table}
+
+Kiểm định bootstrap theo tuần (5.000 lần lấy mẫu lại) cho khoảng tin cậy 95\% của mức giảm MAPE so với Seasonal Naive là \textbf{[+0,88; +9,03] điểm \%}. Khoảng này không chứa 0, nên mức cải thiện \textbf{có ý nghĩa thống kê}.
+
+\subsection{Tác động lên giờ công và \%COL}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Nguồn giờ công} & \textbf{Tổng giờ} & \textbf{\%COL} & \textbf{Ngày thiếu người} & \textbf{Ngày thừa người} \\
+\midrule
+Thực tế cửa hàng đã xếp & 16.753 & 14,18\% & 23 & 40 \\
+Theo dự báo TPC & 15.146 & 12,82\% & 33 & 15 \\
+\rowcolor{good} \textbf{Theo mô hình ML} & \textbf{15.722} & \textbf{13,31\%} & \textbf{21} & 18 \\
+\bottomrule
+\end{tabular}
+\caption{Giờ công quy đổi theo công thức~\eqref{eq:wh}, tháng 6–8/2026 (định mức \%COL 13,65\%)}
+\label{tab:labour}
+\end{table}
+
+Nếu xếp ca theo dự báo của mô hình, \%COL kế hoạch đạt 13,31\%, \textbf{nằm trong định mức và sát định mức nhất} trong ba phương án. Số ngày thiếu người ít nhất (21 ngày). So với cách cửa hàng đã xếp thực tế (\%COL 14,18\%, vượt định mức), mô hình giúp giảm \textbf{1.031 giờ công} trong 3 tháng.
+
+\subsection{Mô hình dựa vào yếu tố nào?}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\linewidth]{feature_importance.png}
+\caption{Permutation importance: MAPE tăng thêm khi xáo trộn từng đặc trưng}
+\label{fig:imp}
+\end{figure}
+
+Các yếu tố quan trọng nhất là \textbf{thứ trong tuần}, \textbf{cuối tuần}, \textbf{trung bình 4 tuần cùng thứ}, \textbf{doanh thu cùng thứ tuần trước} và \textbf{ngày lễ}. Kết quả này phù hợp với hiểu biết vận hành của cửa hàng, nên quản lý dễ tin tưởng và giải thích được dự báo.
+
+% ================================================================ 6
+\section{Tối ưu xếp ca tự động bằng CP-SAT}
+\label{sec:xepca}
+
+Dự báo doanh thu chỉ trả lời câu hỏi \emph{cần bao nhiêu giờ công mỗi ngày}. Phần này trả lời câu hỏi tiếp theo, cũng là câu hỏi quản lý cửa hàng phải giải mỗi tuần: \emph{ai làm vai trò gì, từ mấy giờ đến mấy giờ}. Toàn bộ mã nằm trong \texttt{notebooks/xep\_ca\_toi\_uu.ipynb}.
+
+\subsection{Vấn đề của cách xếp ca hiện tại}
+
+Đối chiếu giờ công thực tế của cửa hàng (cột \emph{Actual WH}, 243 ngày năm 2026) với giờ công cần theo định mức (công thức~\eqref{eq:wh} áp cho doanh thu thực tế):
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Nhóm ngày theo doanh thu} & \textbf{Giờ cần / ngày} & \textbf{Giờ thực xếp / ngày} & \textbf{Thực / cần} \\
+\midrule
+25\% ngày vắng nhất & 100 & 157 & \textcolor{tpcred}{\textbf{158\%}} \\
+25\% tiếp theo & 152 & 169 & 111\% \\
+25\% tiếp theo & 202 & 195 & 96\% \\
+25\% ngày đông nhất & 265 & 246 & \textcolor{tpcred}{\textbf{93\%}} \\
+\bottomrule
+\end{tabular}
+\caption{Giờ công thực tế gần như không đổi theo doanh thu (01–08/2026)}
+\label{tab:xc_van_de}
+\end{table}
+
+Cửa hàng xếp người gần như cố định, khoảng 150–250 giờ mỗi ngày, bất kể doanh thu cao hay thấp. Hệ quả là ngày vắng thì thừa người, ngày đông lại thiếu người, và \%COL cả 8 tháng là 14,56\%, vượt định mức 13,65\%. Lịch ca tuần 03–09/08/2026 trong Odoo Planning cũng dùng các ca cố định (10–14h, 17–22h…), nên không có người trong khung 14–17h và giờ chuẩn bị mở cửa, trong khi giờ cao điểm lại dồn quá đông người.
+
+\subsection{Mô hình nhu cầu theo giờ × vai trò}
+
+Dữ liệu TPC chỉ có doanh thu \emph{theo ngày}, nhưng có tách theo \textbf{5 kênh bán}: ăn tại chỗ, giao hàng của cửa hàng, mang về online, mang về tại quầy, và Grab/ShopeeFood. Nhóm dựng nhu cầu theo giờ dựa trên các giả định có cơ sở:
+
+\begin{enumerate}[nosep]
+  \item \textbf{Đường cong giờ theo kênh} (Hình~\ref{fig:xc_curve}). Ăn tại chỗ có đỉnh trưa thấp và đỉnh tối 18–20h cao. Giao hàng và Grab/ShopeeFood có đỉnh trưa văn phòng nhọn và đỉnh tối khoảng 19h. Mang về tại quầy nằm giữa hai dạng này. Vì vậy, ngày nào nhiều đơn giao thì đường nhu cầu tự có hình dạng khác với ngày đông khách ăn tại chỗ.
+  \item \textbf{Ngày thường khác cuối tuần.} Dữ liệu xác nhận điều này: cuối tuần ăn tại chỗ chiếm 43,6\% doanh thu, ngày thường 36,1\%. Cuối tuần dùng đường cong của khách gia đình: trưa muộn hơn, buổi chiều không trũng sâu.
+  \item \textbf{Mỗi vai trò gắn với kênh thực sự tạo ra việc cho nó} (Bảng~\ref{tab:xc_intensity}). Đáng chú ý, Grab/ShopeeFood chiếm khoảng 30\% doanh thu nhưng \textbf{không cần tài xế của cửa hàng}. Nếu xếp người theo tổng doanh thu, điểm này sẽ bị bỏ sót.
+  \item \textbf{Sàn và trần.} Khi mở cửa, mỗi vai trò có ít nhất 1 người; thêm 1 giờ chuẩn bị (9–10h) và 1 giờ đóng ca (22–23h). Mỗi trạm có số chỗ đứng tối đa: phục vụ 8, thu ngân 3 (theo số máy POS), make line 6, cut \& pack 4, giao hàng 6.
+  \item \textbf{Hiệu chỉnh theo định mức.} Hệ số quy đổi chung được chọn sao cho tổng giờ công trên 214 ngày lịch sử \emph{trước} tuần cần xếp bằng đúng ngân sách \%COL 13,65\%, sau khi trừ giờ của 3 quản lý.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{xc_duong_cong_gio.png}
+\caption{Đường cong tỷ trọng doanh thu theo giờ của từng kênh (diện tích mỗi đường bằng 1)}
+\label{fig:xc_curve}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Vai trò} & \textbf{Ăn tại chỗ} & \textbf{Giao (CH)} & \textbf{Online} & \textbf{Tại quầy} & \textbf{Grab/Shopee} \\
+\midrule
+Phục vụ & 1,8 & 0 & 0 & 0,1 & 0 \\
+Thu ngân & 0,4 & 0,2 & 0,3 & 0,8 & 0,3 \\
+Bếp – Make line & 0,7 & 0,7 & 0,7 & 0,7 & 0,7 \\
+Bếp – Cut \& Pack & 0,2 & 0,6 & 0,6 & 0,6 & 0,6 \\
+Giao hàng & 0 & 1,8 & 0 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Cường độ lao động tương đối (người·giờ trên 1 triệu đồng doanh thu) của từng vai trò theo kênh}
+\label{tab:xc_intensity}
+\end{table}
+
+Nhu cầu của vai trò $r$ vào giờ $h$ của ngày $d$ được tính:
+\begin{equation}
+\text{NC}_{d,r,h} = \min\Big(\text{trần}_r,\ \max\big(\text{sàn}_{r,h},\ k \sum_{c} I_{r,c}\cdot \text{DT}_{d,c}\cdot p_{c,h}\big)\Big)
+\label{eq:need}
+\end{equation}
+trong đó $\text{DT}_{d,c}$ là doanh thu kênh $c$, $p_{c,h}$ là tỷ trọng giờ, $I_{r,c}$ là cường độ ở Bảng~\ref{tab:xc_intensity}, và $k = 1{,}248$ là hệ số hiệu chỉnh.
+
+Khi xếp ca, doanh thu tuần tới chưa được biết. Vì vậy tổng doanh thu ngày lấy từ \textbf{dự báo của mô hình ML} ở mục trước, còn cơ cấu kênh lấy bằng trung bình 4 ngày cùng thứ gần nhất. Không có thông tin tương lai nào được dùng.
+
+\subsection{Kiểm tra độ nhạy của giả định}
+
+Giả định đường cong giờ không thể kiểm chứng trực tiếp khi chưa có dữ liệu POS theo giờ. Vì vậy nhóm kiểm tra: nếu giả định sai thì kết quả thay đổi bao nhiêu?
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Kịch bản} & \textbf{Tổng nhu cầu tuần (người·giờ)} & \textbf{Lệch so với gốc} \\
+\midrule
+Gốc & 1.039 & -- \\
+Giờ cao điểm sớm hơn 1 tiếng & 1.047 & +0,8\% \\
+Giờ cao điểm muộn hơn 1 tiếng & 1.045 & +0,6\% \\
+Đỉnh thoải hơn 30\% & 1.029 & $-$1,0\% \\
+Đỉnh nhọn hơn 30\% & 1.046 & +0,7\% \\
+\bottomrule
+\end{tabular}
+\caption{Độ nhạy của tổng nhu cầu với giả định đường cong giờ (mỗi kịch bản đều hiệu chỉnh lại $k$)}
+\label{tab:xc_sens}
+\end{table}
+
+Tổng nhu cầu chỉ lệch trong khoảng \textbf{±1\%}. Như vậy quy mô đội ngũ và tổng giờ công \textbf{không phụ thuộc} vào việc đoán đúng từng giờ cao điểm. Giả định chỉ ảnh hưởng đến việc ca nào bắt đầu lúc mấy giờ.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{xc_heatmap_nhu_cau.png}
+\caption{Nhu cầu (số người) theo vai trò × giờ, tuần 03–09/08/2026, dựng từ dự báo ML}
+\label{fig:xc_heatmap}
+\end{figure}
+
+\subsection{Quy mô đội ngũ}
+
+Cửa hàng thật dùng khoảng 1.330 giờ công mỗi tuần, trong khi dữ liệu Odoo ban đầu chỉ có 18 nhân viên được gán vai trò Planning (tối đa khoảng 630 giờ mỗi tuần), nên bài toán không có lời giải. Nhóm tính số nhân viên cần bổ sung từ mô hình nhu cầu: lấy tuần đông ở mức phân vị 90\%, trừ năng lực của nhân viên hiện có, rồi chia cho khoảng 27 giờ hiệu dụng mỗi part-time (30 giờ trừ khoảng 10\% cho nghỉ phép và độ lệch khi ghép ca). Kết quả là 24 nhân viên bán thời gian, được thêm vào Odoo với mã TPC026–TPC049.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Vai trò} & \textbf{Trước} & \textbf{Bổ sung} & \textbf{Sau} \\
+\midrule
+Phục vụ & 5 & +7 & 12 \\
+Bếp – Make line & 4 & +7 & 11 \\
+Bếp – Cut \& Pack & 3 & +6 & 9 \\
+Giao hàng & 3 & +3 & 6 \\
+Thu ngân & 5 & +1 & 6 \\
+\midrule
+\textbf{Tổng (một số người kiêm 2 vai trò)} & \textbf{18} & \textbf{+24} & \textbf{42} \\
+\bottomrule
+\end{tabular}
+\caption{Nhân viên có vai trò trong Odoo Planning (5 toàn thời gian 48 giờ, 37 bán thời gian 30 giờ)}
+\label{tab:xc_team}
+\end{table}
+
+\subsection{Mô hình tối ưu CP-SAT}
+
+\noindent\textbf{Biến quyết định.} $x_{e,d,r,s,L} \in \{0,1\}$ bằng 1 nếu nhân viên $e$ làm vai trò $r$ vào ngày $d$, ca bắt đầu lúc $s$ giờ và dài $L \in \{4,5,6,7,8\}$ tiếng. Mỗi ngày có 45 phương án ca cho mỗi vai trò; toàn bài toán có \textbf{13.860 biến nhị phân}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}clX@{}}
+\toprule
+\textbf{\#} & \textbf{Ràng buộc cứng} & \textbf{Ý nghĩa} \\
+\midrule
+1 & Tối đa 1 ca mỗi ngày & Không xếp ca gãy \\
+2 & Chỉ làm vai trò có trong Odoo & Đúng kỹ năng \\
+3 & Giờ/tuần $\le$ 48 (toàn thời gian), $\le$ 30 (bán thời gian) & Luật lao động, hợp đồng \\
+4 & Toàn thời gian $\ge$ 40 giờ/tuần & Đảm bảo thu nhập \\
+5 & Tối đa 6 ngày làm/tuần & Ngày nghỉ hằng tuần (Điều 111 Bộ luật Lao động) \\
+6 & Nghỉ $\ge$ 12 giờ giữa hai ca liên tiếp & Không xếp ``đóng ca rồi mở ca'' \\
+7 & Sàn $\le$ số người mỗi giờ $\le$ trần & An toàn vận hành, giới hạn chỗ đứng \\
+\bottomrule
+\end{tabularx}
+\caption{Các ràng buộc cứng của mô hình xếp ca}
+\label{tab:xc_constraints}
+\end{table}
+
+\noindent\textbf{Hàm mục tiêu.} Tối thiểu tổng giờ công cộng phạt cho phần nhu cầu không đáp ứng:
+\begin{equation}
+\min \sum L\cdot x_{e,d,r,s,L} \;+\; 3\sum_{d,r,h}\text{thiếu}_{d,r,h} \;+\; 0{,}1\sum_{d,r,h}\text{thừa}_{d,r,h}
+\label{eq:obj}
+\end{equation}
+Hệ số 3 nghĩa là: thà thiếu 1 người·giờ còn hơn mở thêm một ca 4 tiếng chỉ để lấp 1 giờ. Phạt rất nhỏ cho người·giờ thừa giúp chọn lịch khớp nhu cầu hơn khi hai lịch có cùng chi phí.
+
+\noindent\textbf{Đoạn mã cốt lõi.}\par\nopagebreak
+\begin{lstlisting}
+for e in emps.itertuples():                        # x[e, d, r, s, L]
+    for d in range(D):
+        for role in e.roles:                       # (2) only own roles
+            for s, L in OPTIONS:                   # start 9..19h, 4..8 hours
+                v = m.NewBoolVar(...)
+                for h in range(s, s + L): cover[d, r, h].append(v)
+for vs in by_ed.values(): m.AddAtMostOne(vs)       # (1) one shift per day
+m.Add(hours <= e.gio_toi_da_tuan)                  # (3) 48h / 30h
+m.Add(sum(late_shift_day_d) + sum(early_shift_day_d1) <= 1)   # (6) rest >= 12h
+staff = sum(cover[d, r, h])
+m.Add(staff >= MIN_CREW[r, h]); m.Add(staff <= CAP[r])         # (7)
+m.Add(staff + under[d, r, h] >= target[d, r, h])
+m.Minimize(10*sum(L*x) + 30*sum(under) + 1*sum(over))
+\end{lstlisting}
+
+\subsection{Kết quả}
+
+Mô hình được giải bằng Google OR-Tools 9.15 (8 luồng). Solver đạt \textbf{lời giải tối ưu (gap 0\%) trong khoảng 3 giây}. Kiểm tra lại trên lời giải: không có nhân viên nào vượt giờ hợp đồng, làm quá 6 ngày hay có 2 ca trong một ngày; khoảng nghỉ ngắn nhất giữa hai ca đúng 12 giờ; cả 42/42 nhân viên đều được xếp ca, part-time trung bình 24,5 giờ/tuần, toàn thời gian 40–41 giờ.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{xc_gantt_thu7.png}
+\caption{Lịch ca tối ưu thứ Bảy 08/08/2026: ca dài 4–8 tiếng, bắt đầu so le theo nhu cầu từng giờ}
+\label{fig:xc_gantt}
+\end{figure}
+
+Mọi phương án được \textbf{chấm điểm trên nhu cầu dựng từ doanh thu thực tế} của tuần đó. Giờ công của quản lý (3 người × 48 giờ) được cộng vào mọi phương án. Doanh thu thực tế cả tuần là 325,9 triệu đồng, tương ứng ngân sách 1.105 giờ công theo định mức.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Phương án} & \textbf{Giờ công} & \textbf{\%COL} & \makecell{\textbf{Thiếu người}\\\textbf{(người·giờ)}} & \makecell{\textbf{Thừa người}\\\textbf{(người·giờ)}} & \makecell{\textbf{Giờ cao điểm}\\\textbf{thiếu $\ge$1 người}} \\
+\midrule
+Lịch Odoo hiện tại & 1.619 & 20,0\% & 301,7 & 749,4 & 196 \\
+Thực tế cửa hàng & 1.331 & 16,4\% & -- & -- & -- \\
+\rowcolor{good} \makecell[l]{\textbf{Tối ưu CP-SAT}\\\textbf{(dự báo ML)}} & \textbf{1.253} & \textbf{15,5\%} & \textbf{65,7} & \textbf{147,4} & \textbf{16} \\
+\midrule
+\makecell[l]{\textit{Tham chiếu: tối ưu khi}\\\textit{biết trước doanh thu}} & \textit{1.222} & \textit{15,1\%} & \textit{55,9} & \textit{106,6} & \textit{14} \\
+\bottomrule
+\end{tabular}
+\caption{So sánh các phương án xếp ca, tuần 03–09/08/2026 (Actual WH chỉ có tổng giờ theo ngày)}
+\label{tab:xc_result}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{xc_so_sanh.png}
+\caption{\%COL tuần thử nghiệm và mức cải thiện của lịch tối ưu so với lịch Odoo hiện tại}
+\label{fig:xc_compare}
+\end{figure}
+
+\begin{keybox}{Kết quả chính của tối ưu xếp ca}
+So với lịch ca hiện tại trong Odoo, lịch tối ưu \textbf{giảm 22,6\% giờ công} (tiết kiệm 14,7 triệu đồng/tuần), \textbf{giảm 4,5 điểm \%COL}, \textbf{giảm 78,2\% người·giờ thiếu người}, \textbf{giảm 80,3\% người·giờ thừa người} và \textbf{giảm 91,8\% số giờ cao điểm bị thiếu người}. So với giờ công cửa hàng đã dùng thực tế, lịch tối ưu \textbf{tiết kiệm 5,9\% giờ công} (khoảng 3,2 triệu đồng/tuần) và \textbf{giảm gần 1 điểm \%COL}. Lịch xếp theo dự báo chỉ tốn hơn 2,5\% giờ công so với trường hợp lý tưởng biết trước doanh thu.
+\end{keybox}
+
+Hình~\ref{fig:xc_cover} cho thấy rõ khác biệt: lịch Odoo dồn tới 15 phục vụ và 11 người make line trong khung 10–14h nhưng bỏ trống hai vai trò này trong khung 14–17h, còn lịch tối ưu bám sát đường nhu cầu theo từng giờ ở cả 5 vai trò.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{xc_bao_phu_thu7.png}
+\caption{Số người có mặt so với nhu cầu thực theo giờ, thứ Bảy 08/08/2026}
+\label{fig:xc_cover}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{xc_theo_ngay.png}
+\caption{Giờ công theo ngày của các phương án và mức định mức 13,65\%}
+\label{fig:xc_daily}
+\end{figure}
+
+\noindent\textbf{Một phát hiện cho doanh nghiệp.} Hình~\ref{fig:xc_daily} cho thấy vào các ngày doanh thu thấp (thứ Hai, thứ Năm, khoảng 31 triệu đồng), ngay cả lịch tối ưu cũng vượt định mức. Nguyên nhân là đội tối thiểu để vận hành: mỗi trạm ít nhất 1 người suốt giờ mở cửa. Nói cách khác, với cấu hình trạm hiện tại, \textbf{định mức 13,65\% gần như không thể đạt vào ngày thấp điểm}. TPC có thể cân nhắc gộp trạm vào giờ vắng (ví dụ thu ngân kiêm phục vụ, cut \& pack kiêm make line), hoặc áp định mức \%COL theo tuần thay vì theo ngày.
+
+% ================================================================ 7
+\section{Tích hợp vào hệ thống Odoo}
+
+Mô hình dự báo được lưu thành tệp \texttt{model\_final.joblib}, huấn luyện trên toàn bộ dữ liệu đến 31/08/2026. Quy trình vận hành hằng tuần:
+\begin{enumerate}[nosep]
+  \item \textbf{Chủ nhật:} cập nhật doanh thu tuần vừa qua, huấn luyện lại mô hình dự báo (dưới 10 giây).
+  \item Dự báo doanh thu 7 ngày tới, ghi vào model \texttt{x\_tpc\_forecast} trên Odoo. UC11 tự tính giờ công đề xuất theo công thức~\eqref{eq:wh}.
+  \item Dựng nhu cầu theo giờ × vai trò (công thức~\eqref{eq:need}), đọc danh sách nhân viên và vai trò từ Odoo, giải CP-SAT (vài giây).
+  \item Ghi lịch tối ưu vào \textbf{Odoo Planning} dưới dạng ca \emph{nháp}. Quản lý cửa hàng xem, chỉnh nếu cần (ví dụ theo nguyện vọng nhân viên), rồi bấm \emph{Publish} để gửi lịch cho nhân viên.
+  \item Hằng ngày lúc 23:00, tác vụ tự động tính \%COL thực tế và gửi cảnh báo nếu vượt ngưỡng (P4).
+\end{enumerate}
+Hai mô hình đóng vai trò \emph{hỗ trợ ra quyết định}: chúng chỉ thay nguồn đầu vào của P3 và đề xuất lịch. Odoo vẫn là nơi tác nghiệp: quản lý là người duyệt lịch, còn chấm công, tính lương và cảnh báo vẫn chạy trên Odoo như cũ.
+
+% ================================================================ 8
+\section{Hạn chế và hướng phát triển}
+
+\begin{itemize}[nosep]
+  \item Dữ liệu gồm 20 tháng của một cửa hàng. Kỳ kiểm thử dự báo dài 3 tháng; tối ưu xếp ca thử nghiệm trên 1 tuần. Kết quả cần tiếp tục được theo dõi khi vận hành thực tế và chạy cuốn chiếu nhiều tuần.
+  \item Nhu cầu theo giờ dựa trên giả định đường cong theo kênh. Mục kiểm tra độ nhạy cho thấy tổng giờ công ít bị ảnh hưởng, nhưng giờ bắt đầu ca vẫn phụ thuộc giả định. Nếu TPC cung cấp dữ liệu POS theo giờ, chỉ cần thay đường cong; phần còn lại giữ nguyên.
+  \item 24 nhân viên bán thời gian là dữ liệu mô phỏng, được thêm để quy mô đội khớp với giờ công thực tế của cửa hàng.
+  \item Chưa đưa nguyện vọng và lịch bận của nhân viên (ví dụ sinh viên làm part-time) vào mô hình. Có thể bổ sung thành ràng buộc ``không xếp'' hoặc chi phí phạt. Chưa tính phụ cấp ca tối và ngày lễ.
+  \item Bổ sung lịch khuyến mãi, tiệc đặt trước và thời tiết là hướng có tiềm năng giảm sai số dự báo thêm.
+\end{itemize}
+
+% ================================================================ 9
+\section{Kết luận}
+
+Nhóm đã xây dựng quy trình hỗ trợ ra quyết định hoàn chỉnh cho khâu xếp ca của TPC, gồm hai tầng.
+
+\textbf{Tầng dự báo:} làm sạch dữ liệu thực tế, tạo đặc trưng không rò rỉ dữ liệu, so sánh 14 thuật toán bằng Time Series K-Fold, kiểm soát quá khớp bằng biểu đồ loss, tinh chỉnh siêu tham số và đánh giá trên tập kiểm thử độc lập. Mô hình Extra Trees được chọn \textbf{giảm 12,3\% sai số dự báo ngày so với dự báo hiện tại của doanh nghiệp} và \textbf{27,3\% so với baseline thống kê}, đồng thời \textbf{giảm 36,4\% số ngày xếp thiếu người}.
+
+\textbf{Tầng tối ưu:} từ dự báo ngày, nhóm dựng nhu cầu theo giờ × vai trò và giải bài toán xếp ca bằng CP-SAT với đầy đủ ràng buộc hợp đồng, luật lao động và vận hành, đạt lời giải tối ưu trong vài giây. So với lịch ca hiện tại trong Odoo, lịch tối ưu \textbf{giảm 22,6\% giờ công}, \textbf{giảm 78,2\% người·giờ thiếu người} và \textbf{giảm 91,8\% số giờ cao điểm bị thiếu người}. So với giờ công thực tế của cửa hàng, lịch tối ưu \textbf{tiết kiệm 5,9\% giờ công}.
+
+Hai tầng tích hợp trực tiếp vào luồng P3–P4 của hệ thống Odoo, góp phần chuyển việc lập lịch ca từ cảm tính sang dựa trên dữ liệu.
+
+\end{document}

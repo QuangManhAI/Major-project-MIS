@@ -1,0 +1,246 @@
+employee_id,ngay,vai_tro,bat_dau,ket_thuc,so_gio,ten,loai
+68,2026-08-03,Bếp - Cut & Pack,9,13,4,Hồ Minh Nhật,Bán thời gian
+50,2026-08-03,Bếp - Cut & Pack,11,16,5,Trịnh Bảo Ngọc,Bán thời gian
+35,2026-08-03,Bếp - Cut & Pack,16,20,4,Phan Quốc Bảo,Bán thời gian
+65,2026-08-03,Bếp - Cut & Pack,18,22,4,Lý Hoài An,Bán thời gian
+66,2026-08-03,Bếp - Cut & Pack,18,22,4,Tô Thanh Hằng,Bán thời gian
+59,2026-08-03,Bếp - Make line,9,13,4,Ngô Đức Thịnh,Bán thời gian
+61,2026-08-03,Bếp - Make line,9,13,4,Trần Quang Vinh,Bán thời gian
+32,2026-08-03,Bếp - Make line,11,16,5,Bùi Đức Anh,Toàn thời gian
+63,2026-08-03,Bếp - Make line,16,20,4,Nguyễn Hữu Nghĩa,Bán thời gian
+34,2026-08-03,Bếp - Make line,17,21,4,Nguyễn Bảo Trân,Bán thời gian
+64,2026-08-03,Bếp - Make line,17,21,4,Đoàn Gia Khánh,Bán thời gian
+60,2026-08-03,Bếp - Make line,18,23,5,Lê Minh Phúc,Bán thời gian
+71,2026-08-03,Giao hàng,10,14,4,Lưu Văn Hùng,Bán thời gian
+46,2026-08-03,Giao hàng,14,20,6,Cao Minh Khang,Toàn thời gian
+49,2026-08-03,Giao hàng,17,21,4,Châu Kim Ngân,Bán thời gian
+56,2026-08-03,Phục vụ,9,13,4,Đặng Quốc Việt,Bán thời gian
+38,2026-08-03,Phục vụ,10,14,4,Huỳnh Ngọc Hân,Bán thời gian
+51,2026-08-03,Phục vụ,11,15,4,Nguyễn Thị Mai Anh,Bán thời gian
+36,2026-08-03,Phục vụ,15,20,5,Trương Thảo Vy,Toàn thời gian
+53,2026-08-03,Phục vụ,17,21,4,Lê Thu Hà,Bán thời gian
+54,2026-08-03,Phục vụ,17,21,4,Phạm Minh Tuấn,Bán thời gian
+52,2026-08-03,Phục vụ,17,21,4,Trần Gia Bảo,Bán thời gian
+57,2026-08-03,Phục vụ,18,23,5,Huỳnh Thanh Tâm,Bán thời gian
+43,2026-08-03,Thu ngân,9,13,4,Vũ Quang Huy,Bán thời gian
+42,2026-08-03,Thu ngân,11,16,5,Hồ Mỹ Duyên,Bán thời gian
+45,2026-08-03,Thu ngân,16,20,4,Ngô Thiên Ân,Bán thời gian
+44,2026-08-03,Thu ngân,18,23,5,Đinh Lan Anh,Bán thời gian
+35,2026-08-04,Bếp - Cut & Pack,9,13,4,Phan Quốc Bảo,Bán thời gian
+67,2026-08-04,Bếp - Cut & Pack,9,13,4,Vương Bảo Châu,Bán thời gian
+68,2026-08-04,Bếp - Cut & Pack,11,15,4,Hồ Minh Nhật,Bán thời gian
+65,2026-08-04,Bếp - Cut & Pack,11,15,4,Lý Hoài An,Bán thời gian
+50,2026-08-04,Bếp - Cut & Pack,15,20,5,Trịnh Bảo Ngọc,Bán thời gian
+69,2026-08-04,Bếp - Cut & Pack,17,21,4,Kiều Phương Linh,Bán thời gian
+70,2026-08-04,Bếp - Cut & Pack,17,21,4,Mạc Anh Thư,Bán thời gian
+66,2026-08-04,Bếp - Cut & Pack,18,22,4,Tô Thanh Hằng,Bán thời gian
+34,2026-08-04,Bếp - Make line,9,13,4,Nguyễn Bảo Trân,Bán thời gian
+62,2026-08-04,Bếp - Make line,9,13,4,Phạm Thị Thu,Bán thời gian
+58,2026-08-04,Bếp - Make line,10,14,4,Bùi Văn Long,Bán thời gian
+61,2026-08-04,Bếp - Make line,10,14,4,Trần Quang Vinh,Bán thời gian
+32,2026-08-04,Bếp - Make line,11,19,8,Bùi Đức Anh,Toàn thời gian
+33,2026-08-04,Bếp - Make line,16,20,4,Hoàng Nhật Minh,Bán thời gian
+60,2026-08-04,Bếp - Make line,17,21,4,Lê Minh Phúc,Bán thời gian
+63,2026-08-04,Bếp - Make line,17,21,4,Nguyễn Hữu Nghĩa,Bán thời gian
+59,2026-08-04,Bếp - Make line,18,22,4,Ngô Đức Thịnh,Bán thời gian
+31,2026-08-04,Bếp - Make line,18,23,5,Đặng Minh Quân,Toàn thời gian
+49,2026-08-04,Giao hàng,9,13,4,Châu Kim Ngân,Bán thời gian
+46,2026-08-04,Giao hàng,11,19,8,Cao Minh Khang,Toàn thời gian
+73,2026-08-04,Giao hàng,11,15,4,Thái Đức Trí,Bán thời gian
+71,2026-08-04,Giao hàng,17,21,4,Lưu Văn Hùng,Bán thời gian
+72,2026-08-04,Giao hàng,18,22,4,Quách Minh Sơn,Bán thời gian
+40,2026-08-04,Phục vụ,9,13,4,Lý Phương Thảo,Bán thời gian
+53,2026-08-04,Phục vụ,10,14,4,Lê Thu Hà,Bán thời gian
+57,2026-08-04,Phục vụ,11,15,4,Huỳnh Thanh Tâm,Bán thời gian
+36,2026-08-04,Phục vụ,15,21,6,Trương Thảo Vy,Toàn thời gian
+55,2026-08-04,Phục vụ,16,20,4,Võ Ngọc Trâm,Bán thời gian
+56,2026-08-04,Phục vụ,17,21,4,Đặng Quốc Việt,Bán thời gian
+39,2026-08-04,Phục vụ,18,23,5,Dương Tuấn Kiệt,Bán thời gian
+54,2026-08-04,Phục vụ,18,22,4,Phạm Minh Tuấn,Bán thời gian
+42,2026-08-04,Thu ngân,9,13,4,Hồ Mỹ Duyên,Bán thời gian
+45,2026-08-04,Thu ngân,10,14,4,Ngô Thiên Ân,Bán thời gian
+44,2026-08-04,Thu ngân,11,15,4,Đinh Lan Anh,Bán thời gian
+41,2026-08-04,Thu ngân,15,21,6,Mai Thanh Tùng,Toàn thời gian
+43,2026-08-04,Thu ngân,17,21,4,Vũ Quang Huy,Bán thời gian
+74,2026-08-04,Thu ngân,18,23,5,Phùng Khánh Vy,Bán thời gian
+68,2026-08-05,Bếp - Cut & Pack,10,14,4,Hồ Minh Nhật,Bán thời gian
+69,2026-08-05,Bếp - Cut & Pack,10,14,4,Kiều Phương Linh,Bán thời gian
+66,2026-08-05,Bếp - Cut & Pack,10,14,4,Tô Thanh Hằng,Bán thời gian
+67,2026-08-05,Bếp - Cut & Pack,11,15,4,Vương Bảo Châu,Bán thời gian
+35,2026-08-05,Bếp - Cut & Pack,15,21,6,Phan Quốc Bảo,Bán thời gian
+65,2026-08-05,Bếp - Cut & Pack,17,21,4,Lý Hoài An,Bán thời gian
+70,2026-08-05,Bếp - Cut & Pack,17,21,4,Mạc Anh Thư,Bán thời gian
+34,2026-08-05,Bếp - Cut & Pack,18,22,4,Nguyễn Bảo Trân,Bán thời gian
+58,2026-08-05,Bếp - Make line,9,13,4,Bùi Văn Long,Bán thời gian
+60,2026-08-05,Bếp - Make line,9,13,4,Lê Minh Phúc,Bán thời gian
+63,2026-08-05,Bếp - Make line,10,14,4,Nguyễn Hữu Nghĩa,Bán thời gian
+31,2026-08-05,Bếp - Make line,11,17,6,Đặng Minh Quân,Toàn thời gian
+62,2026-08-05,Bếp - Make line,16,20,4,Phạm Thị Thu,Bán thời gian
+33,2026-08-05,Bếp - Make line,17,21,4,Hoàng Nhật Minh,Bán thời gian
+61,2026-08-05,Bếp - Make line,17,21,4,Trần Quang Vinh,Bán thời gian
+64,2026-08-05,Bếp - Make line,17,21,4,Đoàn Gia Khánh,Bán thời gian
+32,2026-08-05,Bếp - Make line,18,23,5,Bùi Đức Anh,Toàn thời gian
+59,2026-08-05,Bếp - Make line,18,22,4,Ngô Đức Thịnh,Bán thời gian
+71,2026-08-05,Giao hàng,10,14,4,Lưu Văn Hùng,Bán thời gian
+50,2026-08-05,Giao hàng,10,14,4,Trịnh Bảo Ngọc,Bán thời gian
+46,2026-08-05,Giao hàng,11,19,8,Cao Minh Khang,Toàn thời gian
+72,2026-08-05,Giao hàng,17,21,4,Quách Minh Sơn,Bán thời gian
+49,2026-08-05,Giao hàng,18,22,4,Châu Kim Ngân,Bán thời gian
+73,2026-08-05,Giao hàng,18,22,4,Thái Đức Trí,Bán thời gian
+55,2026-08-05,Phục vụ,9,13,4,Võ Ngọc Trâm,Bán thời gian
+51,2026-08-05,Phục vụ,10,14,4,Nguyễn Thị Mai Anh,Bán thời gian
+57,2026-08-05,Phục vụ,11,15,4,Huỳnh Thanh Tâm,Bán thời gian
+37,2026-08-05,Phục vụ,11,15,4,Đỗ Anh Khoa,Bán thời gian
+36,2026-08-05,Phục vụ,12,20,8,Trương Thảo Vy,Toàn thời gian
+38,2026-08-05,Phục vụ,16,20,4,Huỳnh Ngọc Hân,Bán thời gian
+52,2026-08-05,Phục vụ,16,20,4,Trần Gia Bảo,Bán thời gian
+39,2026-08-05,Phục vụ,17,21,4,Dương Tuấn Kiệt,Bán thời gian
+53,2026-08-05,Phục vụ,17,21,4,Lê Thu Hà,Bán thời gian
+40,2026-08-05,Phục vụ,18,23,5,Lý Phương Thảo,Bán thời gian
+54,2026-08-05,Phục vụ,18,22,4,Phạm Minh Tuấn,Bán thời gian
+56,2026-08-05,Phục vụ,18,22,4,Đặng Quốc Việt,Bán thời gian
+42,2026-08-05,Thu ngân,10,14,4,Hồ Mỹ Duyên,Bán thời gian
+43,2026-08-05,Thu ngân,10,14,4,Vũ Quang Huy,Bán thời gian
+41,2026-08-05,Thu ngân,11,19,8,Mai Thanh Tùng,Toàn thời gian
+45,2026-08-05,Thu ngân,17,21,4,Ngô Thiên Ân,Bán thời gian
+44,2026-08-05,Thu ngân,17,21,4,Đinh Lan Anh,Bán thời gian
+74,2026-08-05,Thu ngân,19,23,4,Phùng Khánh Vy,Bán thời gian
+67,2026-08-06,Bếp - Cut & Pack,9,13,4,Vương Bảo Châu,Bán thời gian
+66,2026-08-06,Bếp - Cut & Pack,11,16,5,Tô Thanh Hằng,Bán thời gian
+69,2026-08-06,Bếp - Cut & Pack,16,20,4,Kiều Phương Linh,Bán thời gian
+35,2026-08-06,Bếp - Cut & Pack,17,21,4,Phan Quốc Bảo,Bán thời gian
+65,2026-08-06,Bếp - Cut & Pack,18,22,4,Lý Hoài An,Bán thời gian
+64,2026-08-06,Bếp - Make line,9,13,4,Đoàn Gia Khánh,Bán thời gian
+62,2026-08-06,Bếp - Make line,10,14,4,Phạm Thị Thu,Bán thời gian
+32,2026-08-06,Bếp - Make line,11,19,8,Bùi Đức Anh,Toàn thời gian
+58,2026-08-06,Bếp - Make line,17,21,4,Bùi Văn Long,Bán thời gian
+33,2026-08-06,Bếp - Make line,17,21,4,Hoàng Nhật Minh,Bán thời gian
+34,2026-08-06,Bếp - Make line,17,21,4,Nguyễn Bảo Trân,Bán thời gian
+31,2026-08-06,Bếp - Make line,18,23,5,Đặng Minh Quân,Toàn thời gian
+46,2026-08-06,Giao hàng,10,16,6,Cao Minh Khang,Toàn thời gian
+49,2026-08-06,Giao hàng,16,20,4,Châu Kim Ngân,Bán thời gian
+73,2026-08-06,Giao hàng,18,22,4,Thái Đức Trí,Bán thời gian
+39,2026-08-06,Phục vụ,9,13,4,Dương Tuấn Kiệt,Bán thời gian
+55,2026-08-06,Phục vụ,10,14,4,Võ Ngọc Trâm,Bán thời gian
+52,2026-08-06,Phục vụ,11,15,4,Trần Gia Bảo,Bán thời gian
+38,2026-08-06,Phục vụ,15,20,5,Huỳnh Ngọc Hân,Bán thời gian
+51,2026-08-06,Phục vụ,16,20,4,Nguyễn Thị Mai Anh,Bán thời gian
+56,2026-08-06,Phục vụ,17,21,4,Đặng Quốc Việt,Bán thời gian
+40,2026-08-06,Phục vụ,18,22,4,Lý Phương Thảo,Bán thời gian
+37,2026-08-06,Phục vụ,18,23,5,Đỗ Anh Khoa,Bán thời gian
+43,2026-08-06,Thu ngân,9,13,4,Vũ Quang Huy,Bán thời gian
+74,2026-08-06,Thu ngân,11,15,4,Phùng Khánh Vy,Bán thời gian
+41,2026-08-06,Thu ngân,15,20,5,Mai Thanh Tùng,Toàn thời gian
+45,2026-08-06,Thu ngân,18,22,4,Ngô Thiên Ân,Bán thời gian
+44,2026-08-06,Thu ngân,18,23,5,Đinh Lan Anh,Bán thời gian
+69,2026-08-07,Bếp - Cut & Pack,9,13,4,Kiều Phương Linh,Bán thời gian
+67,2026-08-07,Bếp - Cut & Pack,11,16,5,Vương Bảo Châu,Bán thời gian
+50,2026-08-07,Bếp - Cut & Pack,16,20,4,Trịnh Bảo Ngọc,Bán thời gian
+70,2026-08-07,Bếp - Cut & Pack,17,21,4,Mạc Anh Thư,Bán thời gian
+68,2026-08-07,Bếp - Cut & Pack,18,22,4,Hồ Minh Nhật,Bán thời gian
+60,2026-08-07,Bếp - Make line,9,13,4,Lê Minh Phúc,Bán thời gian
+62,2026-08-07,Bếp - Make line,10,14,4,Phạm Thị Thu,Bán thời gian
+63,2026-08-07,Bếp - Make line,11,15,4,Nguyễn Hữu Nghĩa,Bán thời gian
+31,2026-08-07,Bếp - Make line,11,19,8,Đặng Minh Quân,Toàn thời gian
+58,2026-08-07,Bếp - Make line,16,20,4,Bùi Văn Long,Bán thời gian
+64,2026-08-07,Bếp - Make line,16,20,4,Đoàn Gia Khánh,Bán thời gian
+33,2026-08-07,Bếp - Make line,18,23,5,Hoàng Nhật Minh,Bán thời gian
+59,2026-08-07,Bếp - Make line,18,22,4,Ngô Đức Thịnh,Bán thời gian
+61,2026-08-07,Bếp - Make line,18,22,4,Trần Quang Vinh,Bán thời gian
+72,2026-08-07,Giao hàng,10,14,4,Quách Minh Sơn,Bán thời gian
+71,2026-08-07,Giao hàng,11,16,5,Lưu Văn Hùng,Bán thời gian
+49,2026-08-07,Giao hàng,16,20,4,Châu Kim Ngân,Bán thời gian
+73,2026-08-07,Giao hàng,18,22,4,Thái Đức Trí,Bán thời gian
+57,2026-08-07,Phục vụ,9,13,4,Huỳnh Thanh Tâm,Bán thời gian
+40,2026-08-07,Phục vụ,10,14,4,Lý Phương Thảo,Bán thời gian
+56,2026-08-07,Phục vụ,10,14,4,Đặng Quốc Việt,Bán thời gian
+52,2026-08-07,Phục vụ,11,15,4,Trần Gia Bảo,Bán thời gian
+55,2026-08-07,Phục vụ,15,20,5,Võ Ngọc Trâm,Bán thời gian
+39,2026-08-07,Phục vụ,17,21,4,Dương Tuấn Kiệt,Bán thời gian
+38,2026-08-07,Phục vụ,17,21,4,Huỳnh Ngọc Hân,Bán thời gian
+51,2026-08-07,Phục vụ,18,22,4,Nguyễn Thị Mai Anh,Bán thời gian
+36,2026-08-07,Phục vụ,18,23,5,Trương Thảo Vy,Toàn thời gian
+37,2026-08-07,Phục vụ,18,22,4,Đỗ Anh Khoa,Bán thời gian
+43,2026-08-07,Thu ngân,9,13,4,Vũ Quang Huy,Bán thời gian
+41,2026-08-07,Thu ngân,12,20,8,Mai Thanh Tùng,Toàn thời gian
+74,2026-08-07,Thu ngân,17,21,4,Phùng Khánh Vy,Bán thời gian
+42,2026-08-07,Thu ngân,18,23,5,Hồ Mỹ Duyên,Bán thời gian
+67,2026-08-08,Bếp - Cut & Pack,9,13,4,Vương Bảo Châu,Bán thời gian
+69,2026-08-08,Bếp - Cut & Pack,10,14,4,Kiều Phương Linh,Bán thời gian
+35,2026-08-08,Bếp - Cut & Pack,11,15,4,Phan Quốc Bảo,Bán thời gian
+68,2026-08-08,Bếp - Cut & Pack,15,20,5,Hồ Minh Nhật,Bán thời gian
+70,2026-08-08,Bếp - Cut & Pack,16,21,5,Mạc Anh Thư,Bán thời gian
+66,2026-08-08,Bếp - Cut & Pack,17,21,4,Tô Thanh Hằng,Bán thời gian
+65,2026-08-08,Bếp - Cut & Pack,18,22,4,Lý Hoài An,Bán thời gian
+58,2026-08-08,Bếp - Make line,9,13,4,Bùi Văn Long,Bán thời gian
+63,2026-08-08,Bếp - Make line,9,13,4,Nguyễn Hữu Nghĩa,Bán thời gian
+60,2026-08-08,Bếp - Make line,11,15,4,Lê Minh Phúc,Bán thời gian
+34,2026-08-08,Bếp - Make line,11,15,4,Nguyễn Bảo Trân,Bán thời gian
+59,2026-08-08,Bếp - Make line,11,15,4,Ngô Đức Thịnh,Bán thời gian
+32,2026-08-08,Bếp - Make line,12,20,8,Bùi Đức Anh,Toàn thời gian
+31,2026-08-08,Bếp - Make line,15,23,8,Đặng Minh Quân,Toàn thời gian
+62,2026-08-08,Bếp - Make line,16,20,4,Phạm Thị Thu,Bán thời gian
+33,2026-08-08,Bếp - Make line,17,21,4,Hoàng Nhật Minh,Bán thời gian
+64,2026-08-08,Bếp - Make line,17,21,4,Đoàn Gia Khánh,Bán thời gian
+61,2026-08-08,Bếp - Make line,18,22,4,Trần Quang Vinh,Bán thời gian
+71,2026-08-08,Giao hàng,9,13,4,Lưu Văn Hùng,Bán thời gian
+72,2026-08-08,Giao hàng,11,15,4,Quách Minh Sơn,Bán thời gian
+46,2026-08-08,Giao hàng,14,20,6,Cao Minh Khang,Toàn thời gian
+50,2026-08-08,Giao hàng,17,21,4,Trịnh Bảo Ngọc,Bán thời gian
+73,2026-08-08,Giao hàng,18,22,4,Thái Đức Trí,Bán thời gian
+38,2026-08-08,Phục vụ,9,13,4,Huỳnh Ngọc Hân,Bán thời gian
+39,2026-08-08,Phục vụ,10,14,4,Dương Tuấn Kiệt,Bán thời gian
+51,2026-08-08,Phục vụ,11,15,4,Nguyễn Thị Mai Anh,Bán thời gian
+36,2026-08-08,Phục vụ,11,19,8,Trương Thảo Vy,Toàn thời gian
+54,2026-08-08,Phục vụ,12,20,8,Phạm Minh Tuấn,Bán thời gian
+52,2026-08-08,Phục vụ,12,20,8,Trần Gia Bảo,Bán thời gian
+53,2026-08-08,Phục vụ,16,20,4,Lê Thu Hà,Bán thời gian
+55,2026-08-08,Phục vụ,17,21,4,Võ Ngọc Trâm,Bán thời gian
+37,2026-08-08,Phục vụ,17,21,4,Đỗ Anh Khoa,Bán thời gian
+57,2026-08-08,Phục vụ,18,22,4,Huỳnh Thanh Tâm,Bán thời gian
+40,2026-08-08,Phục vụ,18,23,5,Lý Phương Thảo,Bán thời gian
+74,2026-08-08,Thu ngân,10,14,4,Phùng Khánh Vy,Bán thời gian
+45,2026-08-08,Thu ngân,11,16,5,Ngô Thiên Ân,Bán thời gian
+44,2026-08-08,Thu ngân,11,15,4,Đinh Lan Anh,Bán thời gian
+42,2026-08-08,Thu ngân,16,20,4,Hồ Mỹ Duyên,Bán thời gian
+41,2026-08-08,Thu ngân,17,23,6,Mai Thanh Tùng,Toàn thời gian
+43,2026-08-08,Thu ngân,17,21,4,Vũ Quang Huy,Bán thời gian
+68,2026-08-09,Bếp - Cut & Pack,9,13,4,Hồ Minh Nhật,Bán thời gian
+66,2026-08-09,Bếp - Cut & Pack,9,13,4,Tô Thanh Hằng,Bán thời gian
+35,2026-08-09,Bếp - Cut & Pack,10,14,4,Phan Quốc Bảo,Bán thời gian
+70,2026-08-09,Bếp - Cut & Pack,11,16,5,Mạc Anh Thư,Bán thời gian
+69,2026-08-09,Bếp - Cut & Pack,16,22,6,Kiều Phương Linh,Bán thời gian
+50,2026-08-09,Bếp - Cut & Pack,16,20,4,Trịnh Bảo Ngọc,Bán thời gian
+65,2026-08-09,Bếp - Cut & Pack,17,21,4,Lý Hoài An,Bán thời gian
+67,2026-08-09,Bếp - Cut & Pack,17,21,4,Vương Bảo Châu,Bán thời gian
+59,2026-08-09,Bếp - Make line,9,13,4,Ngô Đức Thịnh,Bán thời gian
+63,2026-08-09,Bếp - Make line,10,14,4,Nguyễn Hữu Nghĩa,Bán thời gian
+61,2026-08-09,Bếp - Make line,10,14,4,Trần Quang Vinh,Bán thời gian
+58,2026-08-09,Bếp - Make line,11,15,4,Bùi Văn Long,Bán thời gian
+62,2026-08-09,Bếp - Make line,11,15,4,Phạm Thị Thu,Bán thời gian
+32,2026-08-09,Bếp - Make line,15,22,7,Bùi Đức Anh,Toàn thời gian
+31,2026-08-09,Bếp - Make line,15,23,8,Đặng Minh Quân,Toàn thời gian
+64,2026-08-09,Bếp - Make line,16,20,4,Đoàn Gia Khánh,Bán thời gian
+33,2026-08-09,Bếp - Make line,17,21,4,Hoàng Nhật Minh,Bán thời gian
+60,2026-08-09,Bếp - Make line,17,21,4,Lê Minh Phúc,Bán thời gian
+34,2026-08-09,Bếp - Make line,17,21,4,Nguyễn Bảo Trân,Bán thời gian
+46,2026-08-09,Giao hàng,10,16,6,Cao Minh Khang,Toàn thời gian
+49,2026-08-09,Giao hàng,16,20,4,Châu Kim Ngân,Bán thời gian
+73,2026-08-09,Giao hàng,18,22,4,Thái Đức Trí,Bán thời gian
+53,2026-08-09,Phục vụ,9,13,4,Lê Thu Hà,Bán thời gian
+39,2026-08-09,Phục vụ,10,14,4,Dương Tuấn Kiệt,Bán thời gian
+38,2026-08-09,Phục vụ,11,19,8,Huỳnh Ngọc Hân,Bán thời gian
+52,2026-08-09,Phục vụ,11,15,4,Trần Gia Bảo,Bán thời gian
+37,2026-08-09,Phục vụ,11,15,4,Đỗ Anh Khoa,Bán thời gian
+51,2026-08-09,Phục vụ,12,20,8,Nguyễn Thị Mai Anh,Bán thời gian
+36,2026-08-09,Phục vụ,12,20,8,Trương Thảo Vy,Toàn thời gian
+54,2026-08-09,Phục vụ,16,21,5,Phạm Minh Tuấn,Bán thời gian
+57,2026-08-09,Phục vụ,17,21,4,Huỳnh Thanh Tâm,Bán thời gian
+55,2026-08-09,Phục vụ,17,21,4,Võ Ngọc Trâm,Bán thời gian
+56,2026-08-09,Phục vụ,17,22,5,Đặng Quốc Việt,Bán thời gian
+40,2026-08-09,Phục vụ,18,23,5,Lý Phương Thảo,Bán thời gian
+74,2026-08-09,Thu ngân,10,14,4,Phùng Khánh Vy,Bán thời gian
+41,2026-08-09,Thu ngân,11,19,8,Mai Thanh Tùng,Toàn thời gian
+44,2026-08-09,Thu ngân,16,21,5,Đinh Lan Anh,Bán thời gian
+45,2026-08-09,Thu ngân,17,21,4,Ngô Thiên Ân,Bán thời gian
+42,2026-08-09,Thu ngân,19,23,4,Hồ Mỹ Duyên,Bán thời gian

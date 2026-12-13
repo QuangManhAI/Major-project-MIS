@@ -1,0 +1,16 @@
+model,MAPE CV,MAPE test
+Linear Regression,18.1,13.99
+Ridge,17.64,12.36
+Lasso,17.77,12.01
+ElasticNet,18.07,11.71
+KNN,18.96,11.84
+SVR,22.17,13.89
+Decision Tree,22.18,15.72
+Random Forest,18.59,11.77
+Extra Trees,17.02,11.75
+Gradient Boosting,17.24,11.26
+XGBoost,17.18,12.05
+LightGBM,21.37,13.36
+CatBoost,16.78,12.77
+MLP,22.39,15.84
+Seasonal Naive,24.5,15.19
