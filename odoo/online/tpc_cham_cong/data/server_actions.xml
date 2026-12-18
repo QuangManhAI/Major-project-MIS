@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- P4: so chấm công (hr.attendance) với ca đã xếp; cho phép lệch 5 phút -->
+    <record id="action_tpc_doi_chieu_ca" model="ir.actions.server">
+        <field name="name">Đối chiếu chấm công</field>
+        <field name="model_id" ref="planning.model_planning_slot"/>
+        <field name="binding_model_id" ref="planning.model_planning_slot"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">GRACE = 5
+Attendance = env['hr.attendance'].sudo()
+now = datetime.datetime.now()
+counts = {}
+for slot in records:
+    emp = slot.employee_ids[:1]
+    vals = {'x_tpc_check_in': False, 'x_tpc_check_out': False, 'x_tpc_actual_hours': 0.0,
+            'x_tpc_late_min': 0, 'x_tpc_early_min': 0}
+    if not emp or not slot.start_datetime or not slot.end_datetime:
+        vals['x_tpc_att_state'] = 'Ca trống'
+    else:
+        # lượt chấm công bắt đầu từ 2 giờ trước ca đến trước giờ kết thúc ca (ca gãy không bị lẫn)
+        atts = Attendance.search([('employee_id', '=', emp.id),
+                                  ('check_in', '&gt;=', slot.start_datetime - datetime.timedelta(hours=2)),
+                                  ('check_in', '&lt;', slot.end_datetime)], order='check_in')
+        if not atts:
+            vals['x_tpc_att_state'] = 'Chưa diễn ra' if slot.end_datetime &gt; now else 'Vắng'
+        else:
+            ci = atts[0].check_in
+            closed = atts.filtered(lambda a: a.check_out)
+            co = max(closed.mapped('check_out')) if len(closed) == len(atts) else False
+            late = max(0, int((ci - slot.start_datetime).total_seconds() // 60))
+            early = max(0, int((slot.end_datetime - co).total_seconds() // 60)) if co else 0
+            if not co:
+                state = 'Thiếu check-out'
+            elif late &gt; GRACE and early &gt; GRACE:
+                state = 'Muộn &amp; về sớm'
+            elif late &gt; GRACE:
+                state = 'Đi muộn'
+            elif early &gt; GRACE:
+                state = 'Về sớm'
+            else:
+                state = 'Đúng giờ'
+            vals.update({'x_tpc_check_in': ci, 'x_tpc_check_out': co,
+                         'x_tpc_actual_hours': round(sum(closed.mapped('worked_hours')), 2),
+                         'x_tpc_late_min': late, 'x_tpc_early_min': early, 'x_tpc_att_state': state})
+    slot.write(vals)
+    counts[vals['x_tpc_att_state']] = counts.get(vals['x_tpc_att_state'], 0) + 1
+action = {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {
+    'title': 'Đã đối chiếu %s ca' % len(records), 'type': 'success', 'sticky': False,
+    'message': ', '.join('%s: %s' % (k, v) for k, v in sorted(counts.items()))}}</field>
+    </record>
+
+    <!-- P4: gán mã PIN Kiosk cho nhân viên chưa có (PIN = 1000 + ID, khớp các PIN thử nghiệm đã cấu hình) -->
+    <record id="action_tpc_gan_pin" model="ir.actions.server">
+        <field name="name">Gán mã PIN Kiosk</field>
+        <field name="model_id" ref="hr.model_hr_employee"/>
+        <field name="binding_model_id" ref="hr.model_hr_employee"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">done = 0
+for emp in records.sudo():
+    if not emp.pin:
+        emp.write({'pin': str(1000 + emp.id)})
+        done += 1
+action = {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {
+    'title': 'Đã gán mã PIN cho %s nhân viên' % done, 'type': 'success', 'sticky': False,
+    'message': 'Nhân viên đã có PIN được giữ nguyên.'}}</field>
+    </record>
+</odoo>

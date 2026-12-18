@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===== Kết quả đối chiếu chấm công trên từng ca Planning (P4) ===== -->
+    <record id="field_slot_x_tpc_check_in" model="ir.model.fields">
+        <field name="name">x_tpc_check_in</field>
+        <field name="model_id" ref="planning.model_planning_slot"/>
+        <field name="ttype">datetime</field>
+        <field name="field_description">Check-in thực tế</field>
+    </record>
+    <record id="field_slot_x_tpc_check_out" model="ir.model.fields">
+        <field name="name">x_tpc_check_out</field>
+        <field name="model_id" ref="planning.model_planning_slot"/>
+        <field name="ttype">datetime</field>
+        <field name="field_description">Check-out thực tế</field>
+    </record>
+    <record id="field_slot_x_tpc_actual_hours" model="ir.model.fields">
+        <field name="name">x_tpc_actual_hours</field>
+        <field name="model_id" ref="planning.model_planning_slot"/>
+        <field name="ttype">float</field>
+        <field name="field_description">Giờ làm thực tế</field>
+    </record>
+    <record id="field_slot_x_tpc_late_min" model="ir.model.fields">
+        <field name="name">x_tpc_late_min</field>
+        <field name="model_id" ref="planning.model_planning_slot"/>
+        <field name="ttype">integer</field>
+        <field name="field_description">Đi muộn (phút)</field>
+    </record>
+    <record id="field_slot_x_tpc_early_min" model="ir.model.fields">
+        <field name="name">x_tpc_early_min</field>
+        <field name="model_id" ref="planning.model_planning_slot"/>
+        <field name="ttype">integer</field>
+        <field name="field_description">Về sớm (phút)</field>
+    </record>
+    <!-- Trạng thái để dạng chữ cho dễ nhóm trong pivot: Đúng giờ, Đi muộn, Về sớm, Muộn & về sớm,
+         Thiếu check-out, Vắng, Chưa diễn ra, Ca trống -->
+    <record id="field_slot_x_tpc_att_state" model="ir.model.fields">
+        <field name="name">x_tpc_att_state</field>
+        <field name="model_id" ref="planning.model_planning_slot"/>
+        <field name="ttype">char</field>
+        <field name="field_description">Chuyên cần</field>
+    </record>
+</odoo>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_tpc_chuyen_can" name="Chuyên cần theo ca (P4)" parent="tpc_labour_online.menu_tpc_root" sequence="25" action="action_slot_chuyen_can"/>
+</odoo>
