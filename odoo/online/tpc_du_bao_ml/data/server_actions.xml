@@ -470,6 +470,7 @@ for company in companies:
             plan_days.append(d)
 
     emps = []
+    res_of = {}
     for e in env['hr.employee'].search([('company_id', '=', company.id), ('planning_role_ids', '!=', False)]):
         off = set()
         for lv in env['hr.leave'].search([('employee_id', '=', e.id), ('state', '=', 'validate'),
@@ -480,10 +481,11 @@ for company in companies:
                 k += 1
         emps.append({'id': e.id, 'roles': e.planning_role_ids.mapped('name'), 'off': off,
                      'max_h': e.resource_calendar_id.hours_per_week or 48})
-    # Odoo 20: ca gắn người qua employee_ids (many2many), không còn resource_id/employee_id
+        res_of[e.id] = e.resource_id.id
+    # Odoo 20: ca gắn người qua resource_ids (many2many); employee_ids chỉ là trường tính từ resource_ids
     busy = {}
     for s in Slot.search([('company_id', '=', company.id), ('start_datetime', '&lt;', hi), ('end_datetime', '&gt;', lo),
-                          ('employee_ids', '!=', False)]):
+                          ('resource_ids', '!=', False)]):
         a, b = to_local(s.start_datetime), to_local(s.end_datetime)
         for emp_id in s.employee_ids.ids:
             busy.setdefault(emp_id, []).append((a[0], a[1], b[1] if b[0] == a[0] else 24 + b[1], week_key(a[0])))
@@ -497,7 +499,7 @@ for company in companies:
         hours = empty = 0
         for emp, role, start, L in assign_day(d, need, emps, busy):
             vals.append({'name': SLOT_NAME, 'company_id': company.id, 'role_id': role_ids.get(role, False),
-                         'employee_ids': [(6, 0, [emp] if emp else [])],
+                         'resource_ids': [(6, 0, [res_of[emp]] if emp else [])],
                          'start_datetime': to_utc(d, start), 'end_datetime': to_utc(d, start + L)})
             hours += L
             if emp:

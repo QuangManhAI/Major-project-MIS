@@ -101,7 +101,7 @@ Cho mỗi ngày, thuật toán làm ba bước:
 
    Trong số người hợp lệ, ưu tiên lần lượt: người toàn thời gian chưa đủ 40 giờ, người ít giờ hơn, người ít quầy hơn. Không ai hợp lệ thì để **ca trống** cho quản lý xử lý.
 
-Số giờ đã có trong Planning (kể cả ca nhập tay) được tính vào giới hạn tuần. Trên Odoo 20, ca gắn người qua trường `employee_ids`.
+Số giờ đã có trong Planning (kể cả ca nhập tay) được tính vào giới hạn tuần. Trên Odoo 20, ca gắn người qua trường `resource_ids`; `employee_ids` chỉ là trường tính từ `resource_ids`, ghi vào đó thì Odoo bỏ qua. Bản trước ghi `employee_ids` nên mọi ca "TPC ML" không có người; đã sửa ngày 19/12/2026.
 
 Tuần 31/08 – 06/09/2026, đặt cạnh CP-SAT của notebook:
 

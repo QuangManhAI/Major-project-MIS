@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Báo cáo V5 – mục 5.10 đến 5.12</title>
+<style>
+  @page { size: 595pt 842pt; margin: 70pt 70pt 64pt 72pt; }
+  html, body { margin: 0; padding: 0; background: #fff; color: #000; }
+  body { font-family: "Times New Roman", Times, serif; font-size: 13pt; line-height: 18.3pt; }
+  p { margin: 0 0 6pt 0; text-align: justify; }
+  h2, h3 { font-size: 13pt; font-weight: bold; margin: 8pt 0 4pt 0; line-height: 18.3pt; break-after: avoid; }
+  ul { margin: 0 0 6pt 0; padding-left: 22pt; }
+  li { text-align: justify; margin: 0 0 2pt 0; }
+  figure { margin: 8pt 0 8pt 0; text-align: center; break-inside: avoid; }
+  figure img { display: block; margin: 0 auto 4pt auto; border: 0.5pt solid #bbb; }
+  figcaption, .cap { font-style: italic; font-size: 12pt; line-height: 15pt; text-align: center; }
+  .cap { margin: 4pt 0 10pt 0; break-before: avoid; }
+  .pair { display: flex; justify-content: space-around; align-items: flex-start; break-inside: avoid; margin: 6pt 0 8pt 0; }
+  .pair figure { width: 46%; margin: 0; }
+  .pair img { height: 300pt; width: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 12pt; line-height: 15pt; break-inside: avoid; margin-top: 6pt; }
+  th, td { border: 0.75pt solid #000; padding: 3pt 5pt; vertical-align: top; }
+  th { font-weight: bold; text-align: center; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  td.c { text-align: center; }
+  tr.hl td { font-weight: bold; }
+  table.ops td, table.ops th { padding: 2pt 5pt; }
+  table.ops td:first-child { white-space: nowrap; }
+  .keep { break-inside: avoid; }
+  code { font-family: "Times New Roman", serif; font-style: italic; }
+</style>
+</head>
+<body>
+
+<h2>5.10. Đưa dự báo ML và xếp ca tự động vào vận hành trên Odoo</h2>
+<p>Ở mục 5.9, hai mô hình dự báo và xếp ca chạy trên notebook; Odoo chỉ nhận kết quả được nhập tay. Mỗi khi có doanh thu mới, muốn dự báo tiếp phải chạy lại notebook trên máy rồi nhập lại vào Odoo. Mục này trình bày phân hệ dữ liệu <i>tpc_du_bao_ml</i>, đưa mô hình vào Odoo Online 20 để mỗi đêm hệ thống tự dự báo doanh thu 7 ngày tới và lập ca nháp có gán nhân viên. Quản lý cửa hàng chỉ còn kiểm tra, xử lý ca trống và công bố lịch như quy trình P3 ở mục 5.7.3.</p>
+
+<h3>5.10.1. Huấn luyện offline, suy luận trong Odoo</h3>
+<p>Odoo Online chỉ cho nhập phân hệ dữ liệu. Mã Python chạy trong hành động máy chủ qua cơ chế <i>safe_eval</i>: không nạp được thư viện như scikit-learn, và mọi lời gọi hàm đều bị bọc kiểm tra nên chậm hơn Python thông thường nhiều lần. Bản thử đầu tiên huấn luyện Extra Trees ngay trong Odoo mất 289,5 giây cho một lần chạy và bị Odoo Online ngắt khi chạy lại cho nhiều ngày. Nhóm vì vậy tách hai bước theo cách làm phổ biến khi đưa mô hình vào vận hành:</p>
+<ul>
+  <li><b>Huấn luyện offline</b> trên máy bằng scikit-learn, theo định kỳ (ví dụ hằng tháng). Các cây quyết định được xuất thành dữ liệu thuần (đặc trưng, ngưỡng tách, giá trị lá) và nhúng vào phân hệ.</li>
+  <li><b>Suy luận trong Odoo</b> mỗi ngày: tính đặc trưng từ doanh thu mới nhất rồi duyệt 60 cây. Một lần dự báo và xếp ca 7 ngày trên edu-tpc mất 0,1–0,5 giây.</li>
+</ul>
+<table>
+  <tr><th style="width:18%">Bước</th><th style="width:36%">Notebook (mục 5.9)</th><th>Phân hệ tpc_du_bao_ml</th></tr>
+  <tr><td>Huấn luyện</td><td>Extra Trees 587 cây, 18 đặc trưng, học trên log doanh thu</td><td>Extra Trees 60 cây, sâu tối đa 10, 14 đặc trưng; học tỷ lệ doanh thu so với trung bình 28 ngày; huấn luyện offline, mô hình nhúng 198 KB</td></tr>
+  <tr><td>Suy luận</td><td>Chạy tay trên máy</td><td>Tự chạy mỗi đêm lúc 23:30, hoặc bấm menu</td></tr>
+  <tr><td>Nhu cầu người</td><td>Theo giờ × vai trò, từ doanh thu từng kênh</td><td>Như notebook, dùng tỷ trọng kênh bình quân 01–08/2026 vì Odoo chỉ có tổng doanh thu</td></tr>
+  <tr><td>Xếp ca</td><td>CP-SAT, tối ưu cả tuần</td><td>Thuật toán tham lam theo ngày, chạy ngay trong Odoo</td></tr>
+</table>
+<p class="cap">Bảng 5.13. Mô hình trên notebook và mô hình chạy trong Odoo</p>
+
+<p>Mô hình dùng 14 đặc trưng. Nhóm lịch gồm thứ, ngày trong tháng, ngày lễ, cửa sổ Tết ±7 ngày, ngày đặc biệt và ngày lương. Nhóm doanh thu gồm độ trễ 7, 14, 21, 28 ngày, trung bình cùng thứ 4 tuần, trung bình 7 ngày, độ lệch 28 ngày và doanh thu cùng kỳ năm trước (lùi 364 ngày). Mọi đặc trưng doanh thu được chia cho trung bình 28 ngày trước đó, vì mô hình cây không ngoại suy được khi mặt bằng doanh thu thay đổi; cách này đóng vai trò tương tự phép log trong notebook. Cùng một hàm tính đặc trưng được dùng khi huấn luyện trên máy và khi suy luận trong Odoo, nên hai bên khớp nhau: dự báo duyệt cây kiểu Odoo lệch scikit-learn tối đa 49 đồng trên mức khoảng 50 triệu đồng. Doanh thu năm 2025 (365 ngày) được nhập vào bảng riêng <i>Doanh thu lịch sử</i> để có đặc trưng cùng kỳ năm trước mà không lẫn vào báo cáo %COL.</p>
+
+<p>Mô hình được kiểm tra bằng walk-forward 13 tuần, từ 01/06 đến 30/08/2026 (91 ngày): mỗi tuần huấn luyện lại trên dữ liệu đến hết tuần trước rồi dự báo 7 ngày tiếp theo, đúng như khi vận hành. Dù chỉ dùng khoảng một phần mười số cây, mô hình của phân hệ có sai số tương đương mô hình notebook và thấp hơn dự báo hiện tại của TPC (Bảng 5.14). Con số khác Bảng 5.10 vì cách chia dữ liệu khác: Bảng 5.10 huấn luyện một lần rồi kiểm thử cả 3 tháng.</p>
+<table>
+  <tr><th>Mô hình (walk-forward 01/06–30/08/2026, 91 ngày)</th><th class="n" style="width:22%">MAPE</th></tr>
+  <tr class="hl"><td>Extra Trees của phân hệ (60 cây, có dữ liệu 2025)</td><td class="n">11,72%</td></tr>
+  <tr><td>Extra Trees trên notebook (587 cây)</td><td class="n">11,75%</td></tr>
+  <tr><td>XGBoost trên notebook</td><td class="n">12,05%</td></tr>
+  <tr><td>Dự báo hiện tại của TPC (Forecast Sales)</td><td class="n">12,21%</td></tr>
+  <tr><td>Cùng thứ tuần trước (Seasonal Naive)</td><td class="n">14,93%</td></tr>
+</table>
+<p class="cap">Bảng 5.14. Sai số dự báo walk-forward của mô hình chạy trong Odoo</p>
+
+<h3>5.10.2. Cửa sổ dự báo trượt theo ngày</h3>
+<p>Vì mọi đặc trưng doanh thu đều lùi ít nhất 7 ngày, mô hình dự báo thẳng được cả 7 ngày tới mà không phải dùng dự báo làm đầu vào cho dự báo. Cuối ngày D, khi đã có doanh thu thực tế của ngày D, tác vụ tự động lúc 23:30 thực hiện bốn việc:</p>
+<ul>
+  <li>tính đặc trưng từ doanh thu đến hết ngày D và dự báo doanh thu D+1 đến D+7;</li>
+  <li>ghi kết quả vào cột <i>Dự báo ML</i> của bảng Dự báo &amp; giờ công, tạo dòng mới cho ngày chưa có. Cột doanh thu dự báo do cửa hàng nhập không bị ghi đè;</li>
+  <li>tính sai số 28 ngày gần nhất của dự báo ML, đặt cạnh dự báo của TPC và phương pháp cùng thứ tuần trước;</li>
+  <li>xếp ca cho các ngày trong 7 ngày tới chưa có lịch (mục 5.10.3).</li>
+</ul>
+<p>Mỗi đêm cửa sổ trượt thêm một ngày. Mô hình không đổi, nhưng đặc trưng luôn lấy từ doanh thu mới nhất nên dự báo bám theo số liệu mới. Ngày chưa công bố được xếp lại theo dự báo mới nhất; ngày đã công bố, hoặc đã có ca do quản lý tự nhập, được giữ nguyên.</p>
+<p>Phân hệ thêm vào ứng dụng Nhân công TPC menu <i>Dự báo ML &amp; xếp ca</i> gồm bốn mục (Hình 5.64). <i>Chạy dự báo &amp; xếp ca 7 ngày tới</i> chạy ngay phần việc của tác vụ 23:30. <i>Dự báo ML theo ngày</i> là danh sách và biểu đồ đường so sánh doanh thu thực tế, dự báo ML và dự báo của TPC. <i>Ca do ML xếp</i> liệt kê các ca nháp mà phân hệ tạo. <i>Lịch sử dự báo</i> lưu mỗi lần chạy kèm dự báo 7 ngày, kế hoạch xếp ca, sai số và mức quan trọng của từng đặc trưng (Hình 5.65).</p>
+<figure>
+  <img src="../../images/ML_menu.png" style="width:190pt">
+  <figcaption>Hình 5.64. Menu Dự báo ML &amp; xếp ca trong ứng dụng Nhân công TPC</figcaption>
+</figure>
+<figure>
+  <img src="../../images/ket_qua_du_bao.png" style="width:451pt">
+  <figcaption>Hình 5.65. Lần chạy với dữ liệu đến 19/12/2026: thông tin mô hình, sai số và dự báo 7 ngày tới</figcaption>
+</figure>
+<p>Hình 5.65 là lần chạy với dữ liệu đến 19/12/2026. Mô hình được huấn luyện offline trên 582 ngày, từ 27/01/2025 đến 31/08/2026; 26 ngày đầu năm 2025 chưa đủ 28 ngày trước đó để tính đặc trưng nên bị bỏ. Lần chạy dự báo 7 ngày 20–26/12/2026 mất 0,10 giây. Trên 28 ngày gần nhất, dự báo ML sai 12,95%, còn phương pháp cùng thứ tuần trước sai 21,51%. Ô MAPE dự báo TPC bằng 0 vì từ 09/2026 cửa hàng không còn cột dự báo để so sánh.</p>
+<p>Doanh thu thật trong dữ liệu chỉ có đến 31/08/2026. Để hệ thống chạy liên tục đến ngày demo, phân hệ có phần giả lập doanh thu thay cho máy bán hàng POS. Doanh thu một ngày bằng doanh thu cùng thứ năm trước, nhân tỷ lệ tăng trưởng 56 ngày gần nhất, cộng nhiễu khoảng 7% có hạt giống cố định theo ngày nên chạy lại vẫn ra cùng số. Ngày lễ và ngày đặc biệt lấy theo đúng ngày dương lịch năm trước. Mọi dòng giả lập được gắn cờ <i>Doanh thu giả lập</i> và xoá được. Tác vụ 23:20 sinh doanh thu của ngày, chạy trước tác vụ dự báo lúc 23:30; khi nối POS thật chỉ cần tắt tác vụ này. Vì vậy, các sai số tính sau 31/08/2026 chỉ minh hoạ hệ thống vận hành; chất lượng mô hình được đánh giá bằng Bảng 5.14 trên dữ liệu thật.</p>
+
+<h3>5.10.3. Xếp ca tự động từ dự báo</h3>
+<p>Với mỗi ngày cần xếp, thuật toán làm ba bước:</p>
+<ul>
+  <li><b>Nhu cầu:</b> tính số người cần theo từng giờ từ 9h đến 23h cho 5 vai trò (phục vụ, thu ngân, giao hàng, bếp make line, bếp cut &amp; pack) theo mô hình nhu cầu ở mục 5.9.3. Số người được kẹp giữa đội tối thiểu khi mở cửa và sức chứa của trạm. Hệ số quy đổi được chọn bằng phương pháp chia đôi sao cho tổng người·giờ bằng ngân sách %COL của ngày: doanh thu dự báo × 13,65% ÷ đơn giá giờ, trừ giờ của quản lý.</li>
+  <li><b>Dựng ca:</b> quét từ giờ mở cửa; giờ nào còn thiếu người thì mở một ca dài 4–8 tiếng, chọn độ dài phủ được nhiều giờ thiếu nhất (mỗi giờ thừa bị trừ 1,5).</li>
+  <li><b>Gán người:</b> xếp ca dài trước. Nhân viên được chọn phải có đúng vai trò Planning, chưa có ca trong ngày, chưa vượt giờ tối đa tuần theo hợp đồng (30 hoặc 48 giờ), làm tối đa 6 ngày mỗi tuần, nghỉ ít nhất 12 giờ giữa hai ca và không có đơn nghỉ phép đã duyệt (liên thông P5). Trong những người hợp lệ, ưu tiên nhân viên toàn thời gian chưa đủ 40 giờ, rồi người có ít giờ hơn. Không còn ai hợp lệ thì ca được để trống cho quản lý xử lý.</li>
+</ul>
+<p>Mỗi ca được tạo trong Odoo Planning ở trạng thái nháp, mang tên "TPC ML" để phân biệt với ca do quản lý nhập. Khi xếp lại, phân hệ chỉ xoá ca nháp do chính nó tạo. Trên Odoo 20, nhân viên được gắn vào ca qua trường tài nguyên (resource_ids); trường nhân viên chỉ là trường tính toán từ tài nguyên. Bản đầu của phân hệ ghi vào trường nhân viên nên ca được tạo nhưng không có người; lỗi này đã được phát hiện khi đối chiếu số liệu và sửa trong bản hiện tại (Hình 5.66).</p>
+<p>Thuật toán tham lam chỉ tối ưu từng ngày, nên tốn nhiều giờ công hơn CP-SAT. Trên cùng tuần 31/08–06/09/2026 (Bảng 5.15), nó dùng nhiều hơn khoảng 10% giờ quầy và còn 34 ca chưa có người, nhưng không vi phạm ràng buộc nào về giờ làm, và chạy được ngay trong Odoo mỗi đêm. Khi cần lịch tối ưu cho cả tuần, quản lý vẫn dùng bộ giải CP-SAT ở mục 5.9.4 rồi nhập lịch vào Planning.</p>
+<figure>
+  <img src="../../images/ca_do_ML_xep_2.png" style="width:400pt">
+  <figcaption>Hình 5.66. Ca nháp do ML xếp cho ngày 21/12/2026, đã gán nhân viên theo vai trò</figcaption>
+</figure>
+<table>
+  <tr><th>Chỉ số, tuần 31/08–06/09/2026</th><th style="width:26%">Tham lam (trong Odoo)</th><th style="width:26%">CP-SAT (notebook)</th></tr>
+  <tr><td>Số ca</td><td class="c">262</td><td class="c">249</td></tr>
+  <tr><td>Giờ quầy</td><td class="c">1.241</td><td class="c">1.131</td></tr>
+  <tr><td>%COL kế hoạch</td><td class="c">14,60%</td><td class="c">13,00%</td></tr>
+  <tr><td>Ca chưa có người</td><td class="c">34</td><td class="c">– (phạt trong hàm mục tiêu)</td></tr>
+  <tr><td>Vượt giờ tuần / toàn thời gian dưới 40 giờ</td><td class="c">0 / 0</td><td class="c">0 / 0</td></tr>
+</table>
+<p class="cap">Bảng 5.15. Thuật toán xếp ca trong Odoo so với CP-SAT</p>
+
+<h3>5.10.4. Kết quả vận hành 13–26/12/2026</h3>
+<p>Để có lịch sử như khi hệ thống đã chạy thật nhiều đêm, nhóm chạy lại cửa sổ trượt 8 lần, với mốc dữ liệu lần lượt từ 12/12 đến 19/12/2026. Mỗi mốc trung gian chỉ xếp ca cho ngày kế tiếp, còn mốc 19/12 xếp đủ 7 ngày tới. Nhờ vậy, mỗi ngày từ 13/12 được dự báo và xếp ca trước khi ngày đó diễn ra, đúng như vận hành hằng đêm. Bảng 5.16 tổng hợp kết quả trên Odoo edu-tpc.</p>
+<table class="ops">
+  <tr><th>Ngày</th><th>Doanh thu thực tế (giả lập, triệu đ)</th><th>Dự báo ML (triệu đ)</th><th>Sai số</th><th>Số ca</th><th>Ca có người</th></tr>
+  <tr><td>CN 13/12</td><td class="n">70,2</td><td class="n">72,8</td><td class="n">3,7%</td><td class="c">48</td><td class="c">30</td></tr>
+  <tr><td>T2 14/12</td><td class="n">24,6</td><td class="n">28,4</td><td class="n">15,8%</td><td class="c">16</td><td class="c">16</td></tr>
+  <tr><td>T3 15/12</td><td class="n">35,3</td><td class="n">41,8</td><td class="n">18,4%</td><td class="c">33</td><td class="c">33</td></tr>
+  <tr><td>T4 16/12</td><td class="n">76,5</td><td class="n">55,3</td><td class="n">27,7%</td><td class="c">46</td><td class="c">41</td></tr>
+  <tr><td>T5 17/12</td><td class="n">50,0</td><td class="n">35,5</td><td class="n">29,0%</td><td class="c">25</td><td class="c">25</td></tr>
+  <tr><td>T6 18/12</td><td class="n">57,8</td><td class="n">42,5</td><td class="n">26,5%</td><td class="c">35</td><td class="c">35</td></tr>
+  <tr><td>T7 19/12</td><td class="n">100,2</td><td class="n">75,1</td><td class="n">25,1%</td><td class="c" colspan="2">đã có ca nhập tay, giữ nguyên</td></tr>
+  <tr><td>CN 20/12</td><td class="n">–</td><td class="n">83,0</td><td class="n">–</td><td class="c">52</td><td class="c">41</td></tr>
+  <tr><td>T2 21/12</td><td class="n">–</td><td class="n">26,5</td><td class="n">–</td><td class="c">12</td><td class="c">12</td></tr>
+  <tr><td>T3 22/12</td><td class="n">–</td><td class="n">44,4</td><td class="n">–</td><td class="c">36</td><td class="c">36</td></tr>
+  <tr><td>T4 23/12</td><td class="n">–</td><td class="n">70,4</td><td class="n">–</td><td class="c">52</td><td class="c">42</td></tr>
+  <tr><td>T5 24/12</td><td class="n">–</td><td class="n">52,3</td><td class="n">–</td><td class="c">45</td><td class="c">41</td></tr>
+  <tr><td>T6 25/12</td><td class="n">–</td><td class="n">52,3</td><td class="n">–</td><td class="c">45</td><td class="c">42</td></tr>
+  <tr><td>T7 26/12</td><td class="n">–</td><td class="n">72,4</td><td class="n">–</td><td class="c">48</td><td class="c">42</td></tr>
+</table>
+<p class="cap">Bảng 5.16. Dự báo và xếp ca do phân hệ tạo trên edu-tpc, 13–26/12/2026</p>
+<p>Từ bảng có ba nhận xét. Thứ nhất, từ 16/12 doanh thu giả lập tăng cao hơn hẳn các tuần trước, trong khi các đặc trưng doanh thu lùi ít nhất 7 ngày, nên mô hình phản ứng chậm và dự báo thấp hơn thực tế 25–29%; sai số tuần này cao hơn mức 12,95% của 28 ngày. Đây là giới hạn cố hữu của dự báo trước 7 ngày; khi có lịch khuyến mãi hoặc sự kiện, nên đưa thành đặc trưng. Thứ hai, ngày thấp điểm (14, 15, 17, 18, 21, 22/12) được gán người cho mọi ca, còn ca trống dồn vào ngày đông như CN 13/12 (18 ca), CN 20/12 (11 ca) và T4 23/12 (10 ca). Lý do là đội có 42 người đứng quầy và mỗi người tối đa một ca mỗi ngày, khớp với nhận định về thiếu nhân sự ở mục 5.9.4. Cơ chế chặn công bố khi còn ca trống ở mục 5.7.3 buộc quản lý xử lý các ca này trước khi phát hành lịch. Thứ ba, ngày 19/12 đã có ca do người nhập (ca thử ứng dụng chấm công ở mục 5.11), nên phân hệ không xếp đè lên.</p>
+
+<h2>5.11. Chấm công bằng ứng dụng điện thoại</h2>
+<p>Kiosk ở mục 5.7.4 chạy trên trình duyệt nên cửa hàng cần một máy tính bảng luôn mở trang Kiosk. Nhóm làm thêm một ứng dụng Android (React Native, Expo) đóng vai máy chấm công đặt tại quầy. Ứng dụng gọi thẳng API Kiosk có sẵn của Odoo qua HTTPS (JSON-RPC), không cần máy chủ trung gian, tương tự cách máy chấm công ZKTeco đẩy dữ liệu lên hệ thống. Luồng sử dụng gồm bốn màn hình:</p>
+<ul>
+  <li><b>Cài đặt lần đầu</b> (Hình 5.67): quản lý dán đường link Kiosk lấy từ Chấm công → Cấu hình → Chế độ Kiosk, đặt tên máy rồi bấm Kiểm tra và lưu. Đường link chứa mã bí mật của công ty nên chỉ nhập trên máy và không đưa vào mã nguồn.</li>
+  <li><b>Màn hình chính</b> (Hình 5.68): đồng hồ, ngày, ô tìm tên và danh sách 49 nhân viên kèm chức danh và trạng thái đang trong ca.</li>
+  <li><b>Nhập PIN</b> (Hình 5.69): nhân viên chọn tên và nhập mã PIN 4 số; màn hình cho biết lượt này sẽ là vào ca hay ra ca. Đúng PIN thì Odoo ghi lượt chấm công; sai PIN thì Odoo từ chối và không ghi gì.</li>
+  <li><b>Xác nhận</b> (Hình 5.70): màn hình xanh báo vào ca hoặc ra ca kèm giờ.</li>
+</ul>
+<div class="pair">
+  <figure><img src="../../images/setup_odoo_link.jpg"><figcaption>Hình 5.67. Cài đặt máy chấm công bằng đường link Kiosk của Odoo</figcaption></figure>
+  <figure><img src="../../images/main_list_labour.jpg"><figcaption>Hình 5.68. Màn hình chính: danh sách 49 nhân viên</figcaption></figure>
+</div>
+<div class="pair">
+  <figure><img src="../../images/type_pin.jpg"><figcaption>Hình 5.69. Nhân viên nhập mã PIN để chấm công</figcaption></figure>
+  <figure><img src="../../images/success_in_shift.jpg"><figcaption>Hình 5.70. Xác nhận vào ca thành công</figcaption></figure>
+</div>
+<p>Lượt chấm từ ứng dụng được ghi vào cùng bảng chấm công hr.attendance với chế độ Kiosk, nên tác vụ 23:00 tính giờ công thực tế, %COL và gửi cảnh báo ở mục 5.7.4 dùng được ngay mà không phải sửa. Mã PIN đã được gán cho đủ 49/49 nhân viên. Ứng dụng có ba giới hạn. Giờ chấm công là giờ máy chủ nhận yêu cầu, nên không chấm công ngoại tuyến được. API Kiosk là API nội bộ của Odoo, không có tài liệu chính thức và có thể thay đổi khi Odoo nâng cấp. Ai có đường link Kiosk cũng chấm công được cho nhân viên có PIN, nên mã PIN là lớp bảo vệ duy nhất, giống Kiosk trên trình duyệt; vì vậy đường link phải được giữ bí mật.</p>
+<p>Lượt chấm công chỉ cho biết nhân viên làm bao nhiêu giờ; để biết ai đi muộn, về sớm hay vắng ca cần ghép từng lượt với ca đã xếp. Menu <i>Chấm công máy</i> của ứng dụng Nhân công TPC có bảng <i>Chuyên cần (kế hoạch và thực tế)</i> (Hình 5.71). Mỗi dòng là một ca trên Planning ghép với lượt chấm công của nhân viên trong ca đó: giờ vào, giờ ra theo ca và thực tế, giờ kế hoạch, giờ thực tế, số phút đi muộn, số phút về sớm và kết quả. Kết quả là một trong sáu giá trị: Đúng giờ, Đi muộn, Về sớm, Đi muộn và về sớm, Thiếu giờ ra, Vắng ca; lệch trong 5 phút vẫn tính là đúng giờ. Dữ liệu đến từ hai kênh. Thứ nhất là máy chấm công giả lập ZK-SIM-Q1, sinh lượt quẹt thẻ theo lịch ca tuần 01–06/09/2026 và ghi từng lượt vào <i>Log quẹt thẻ</i>, kể cả lượt lỗi như quẹt trùng hay thiếu giờ ra. Thứ hai là lượt chấm từ Kiosk và ứng dụng điện thoại, được hành động <i>Cập nhật chuyên cần</i> ghép với ca; hành động này tự chạy lúc 23:05, sau tác vụ %COL 23:00.</p>
+<figure>
+  <img src="../../images/chuyen_can_boi_may_cham_cong.png" style="width:451pt">
+  <figcaption>Hình 5.71. Bảng Chuyên cần: ca kế hoạch ghép với lượt chấm công thực tế</figcaption>
+</figure>
+<p>Bảng hiện có 213 ca. Trong đó, 211 ca thuộc tuần 01–06/09/2026 từ máy giả lập, và 2 ca thử ngày 19/12/2026 chấm bằng ứng dụng điện thoại. Kết quả: 162 ca đúng giờ, 28 ca đi muộn, 14 ca về sớm, 1 ca vừa đi muộn vừa về sớm, 7 ca thiếu giờ ra và 1 ca vắng. Hai ca thử cho thấy lượt chấm từ ứng dụng đi trọn luồng. Bùi Văn Long có ca 1:45–3:00, vào lúc 1:40 nhưng ra sớm nên bị ghi Về sớm 52 phút. Bùi Đức Anh có ca 2:05–2:30, vào lúc 2:12 và ra sớm nên bị ghi Đi muộn 7 phút và về sớm 16 phút. Như vậy vòng chấm công đã khép kín: ca do hệ thống xếp, nhân viên chấm công trên điện thoại, hệ thống tự đối chiếu với ca và tính giờ công cho %COL.</p>
+
+<h2>5.12. Tổng kết triển khai hệ thống</h2>
+<p>Qua quá trình triển khai từ Odoo 18 Community đến Odoo Online 20 bản giáo dục, nhóm đã chạy được trọn chuỗi 7 quy trình P1–P7 trên một cơ sở dữ liệu: tuyển dụng (P1), đào tạo kỹ năng quầy (P2), xếp ca theo dự báo doanh thu (P3), chấm công và cảnh báo %COL (P4), nghỉ phép liên thông xếp ca (P5), đánh giá và tăng lương (P6), tính lương, hạch toán theo Thông tư 99/2025/TT-BTC và đối chiếu %COL từ sổ cái (P7), cùng dashboard quản trị. Về hiệu quả, cần tách hai loại kết quả. Phần đã kiểm chứng là hệ thống vận hành đúng thiết kế trên dữ liệu thử nghiệm. Phần định lượng Trước – Sau là mô phỏng: trên doanh thu thật tháng 08/2026, nếu xếp đúng số giờ hệ thống đề xuất thì giờ công giảm 17,3% và %COL giảm từ 15,47% xuống 12,79%. Mức giảm thật chỉ đo được sau khi thí điểm tại cửa hàng. Ở tầng hỗ trợ ra quyết định (mục 5.9), mô hình Machine Learning giảm 12,3% sai số dự báo doanh thu ngày so với dự báo của cửa hàng, và mô hình CP-SAT lập được lịch ca khả thi cho 42 nhân viên trong vài giây, giảm 22,6% giờ công so với lịch Odoo hiện tại và 5,9% so với giờ công thực tế tuần 03–09/08/2026.</p>
+<p>Mục 5.10 và 5.11 đưa tầng hỗ trợ ra quyết định vào vận hành hằng ngày. Mô hình huấn luyện offline được nhúng vào Odoo; mỗi đêm hệ thống tự dự báo 7 ngày tới với sai số walk-forward 11,72%, thấp hơn mức 12,21% của dự báo hiện tại của TPC, rồi lập ca nháp có gán nhân viên trong chưa đến một giây. Khâu chấm công có thêm ứng dụng điện thoại gọi API Kiosk của Odoo, và mỗi lượt chấm được tự đối chiếu với ca để biết đúng giờ, đi muộn, về sớm hay vắng ca. Từ dự báo, xếp ca, chấm công đến %COL, vòng P3–P4 vì vậy đã chạy khép kín trên Odoo, chỉ còn doanh thu đầu vào đang được giả lập thay cho POS.</p>
+
+</body>
+</html>
