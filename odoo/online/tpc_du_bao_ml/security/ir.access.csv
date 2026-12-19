@@ -1,0 +1,5 @@
+id,name,model_id/id,group_id/id,operation,domain
+access_ml_run_user,Lần chạy ML: nhân viên chỉ đọc,model_x_tpc_ml_run,base.group_user,r,
+access_ml_run_hr,Lần chạy ML: nhân sự toàn quyền,model_x_tpc_ml_run,hr.group_hr_user,crud,
+access_ml_lich_su_user,Doanh thu lịch sử ML: nhân viên chỉ đọc,model_x_tpc_ml_lich_su,base.group_user,r,
+access_ml_lich_su_hr,Doanh thu lịch sử ML: nhân sự toàn quyền,model_x_tpc_ml_lich_su,hr.group_hr_user,crud,

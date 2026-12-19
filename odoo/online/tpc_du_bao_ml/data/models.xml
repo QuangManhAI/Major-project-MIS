@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Thêm trường vào Dự báo & giờ công (không đổi trường cũ) -->
+    <record id="field_x_tpc_forecast_x_ml_forecast" model="ir.model.fields">
+        <field name="name">x_ml_forecast</field>
+        <field name="model_id" ref="tpc_labour_online.model_x_tpc_forecast"/>
+        <field name="ttype">float</field>
+        <field name="field_description">Dự báo ML (đ)</field>
+        <field name="help">Dự báo Extra Trees gần nhất trước ngày này. Ngày quá khứ chưa có thì lấy dự báo walk-forward</field>
+    </record>
+    <record id="field_x_tpc_forecast_x_ml_auto" model="ir.model.fields">
+        <field name="name">x_ml_auto</field>
+        <field name="model_id" ref="tpc_labour_online.model_x_tpc_forecast"/>
+        <field name="ttype">boolean</field>
+        <field name="field_description">Dòng do ML tạo</field>
+        <field name="help">Bật: phân hệ Dự báo ML được ghi đè Doanh thu dự báo của dòng này</field>
+    </record>
+    <record id="field_x_tpc_forecast_x_ml_anchor" model="ir.model.fields">
+        <field name="name">x_ml_anchor</field>
+        <field name="model_id" ref="tpc_labour_online.model_x_tpc_forecast"/>
+        <field name="ttype">date</field>
+        <field name="field_description">ML: dữ liệu đến ngày</field>
+    </record>
+    <record id="field_x_tpc_forecast_x_ml_plan_anchor" model="ir.model.fields">
+        <field name="name">x_ml_plan_anchor</field>
+        <field name="model_id" ref="tpc_labour_online.model_x_tpc_forecast"/>
+        <field name="ttype">date</field>
+        <field name="field_description">ML: xếp ca theo dữ liệu đến</field>
+    </record>
+    <record id="field_x_tpc_forecast_x_ml_gia_lap" model="ir.model.fields">
+        <field name="name">x_ml_gia_lap</field>
+        <field name="model_id" ref="tpc_labour_online.model_x_tpc_forecast"/>
+        <field name="ttype">boolean</field>
+        <field name="field_description">Doanh thu giả lập</field>
+        <field name="help">Doanh thu thực tế do hành động Giả lập doanh thu sinh ra (demo khi chưa nối POS)</field>
+    </record>
+    <record id="field_x_tpc_forecast_x_ml_ape" model="ir.model.fields">
+        <field name="name">x_ml_ape</field>
+        <field name="model_id" ref="tpc_labour_online.model_x_tpc_forecast"/>
+        <field name="ttype">float</field>
+        <field name="field_description">Sai số ML (%)</field>
+        <field name="depends">x_ml_forecast,x_actual_sales</field>
+        <field name="compute">for record in self:
+    a, f = record.x_actual_sales, record.x_ml_forecast
+    record['x_ml_ape'] = round(abs(a - f) / a * 100, 2) if a and f else 0.0</field>
+        <field name="store" eval="True"/>
+        <field name="readonly" eval="True"/>
+    </record>
+
+    <!-- Lịch sử mỗi lần huấn luyện / dự báo / xếp ca -->
+    <record id="model_x_tpc_ml_run" model="ir.model">
+        <field name="name">Lần chạy dự báo ML TPC</field>
+        <field name="model">x_tpc_ml_run</field>
+    </record>
+    <record id="field_x_tpc_ml_run_x_company_id" model="ir.model.fields">
+        <field name="name">x_company_id</field>
+        <field name="model_id" ref="model_x_tpc_ml_run"/>
+        <field name="ttype">many2one</field>
+        <field name="field_description">Cửa hàng</field>
+        <field name="relation">res.company</field>
+        <field name="on_delete">cascade</field>
+    </record>
+    <record id="field_x_tpc_ml_run_x_anchor" model="ir.model.fields">
+        <field name="name">x_anchor</field>
+        <field name="model_id" ref="model_x_tpc_ml_run"/>
+        <field name="ttype">date</field>
+        <field name="field_description">Dữ liệu thực tế đến ngày</field>
+    </record>
+    <record id="field_x_tpc_ml_run_x_train_from" model="ir.model.fields">
+        <field name="name">x_train_from</field>
+        <field name="model_id" ref="model_x_tpc_ml_run"/>
+        <field name="ttype">date</field>
+        <field name="field_description">Huấn luyện từ ngày</field>
+    </record>
+    <record id="field_x_tpc_ml_run_x_model_to" model="ir.model.fields">
+        <field name="name">x_model_to</field>
+        <field name="model_id" ref="model_x_tpc_ml_run"/>
+        <field name="ttype">date</field>
+        <field name="field_description">Mô hình huấn luyện đến ngày</field>
+    </record>
+    <record id="field_x_tpc_ml_run_x_n_train" model="ir.model.fields">
+        <field name="name">x_n_train</field>
+        <field name="model_id" ref="model_x_tpc_ml_run"/>
+        <field name="ttype">integer</field>
+        <field name="field_description">Số ngày huấn luyện (offline)</field>
+    </record>
+    <record id="field_x_tpc_ml_run_x_n_trees" model="ir.model.fields">
+        <field name="name">x_n_trees</field>
+        <field name="model_id" ref="model_x_tpc_ml_run"/>
+        <field name="ttype">integer</field>
+        <field name="field_description">Số cây</field>
+    </record>
+    <record id="field_x_tpc_ml_run_x_seconds" model="ir.model.fields">
+        <field name="name">x_seconds</field>
+        <field name="model_id" ref="model_x_tpc_ml_run"/>
+        <field name="ttype">float</field>
+        <field name="field_description">Thời gian suy luận + xếp ca (giây)</field>
+    </record>
+    <record id="field_x_tpc_ml_run_x_backtest_mape" model="ir.model.fields">
+        <field name="name">x_backtest_mape</field>
+        <field name="model_id" ref="model_x_tpc_ml_run"/>
+        <field name="ttype">float</field>
+        <field name="field_description">MAPE walk-forward lúc huấn luyện offline (%)</field>
+    </record>
+    <record id="field_x_tpc_ml_run_x_live_mape" model="ir.model.fields">
+        <field name="name">x_live_mape</field>
+        <field name="model_id" ref="model_x_tpc_ml_run"/>
+        <field name="ttype">float</field>
+        <field name="field_description">MAPE dự báo ML 28 ngày gần nhất (%)</field>
+    </record>
+    <record id="field_x_tpc_ml_run_x_tpc_mape" model="ir.model.fields">
+        <field name="name">x_tpc_mape</field>
+        <field name="model_id" ref="model_x_tpc_ml_run"/>
+        <field name="ttype">float</field>
+        <field name="field_description">MAPE dự báo TPC, cùng 28 ngày (%)</field>
+    </record>
+    <record id="field_x_tpc_ml_run_x_naive_mape" model="ir.model.fields">
+        <field name="name">x_naive_mape</field>
+        <field name="model_id" ref="model_x_tpc_ml_run"/>
+        <field name="ttype">float</field>
+        <field name="field_description">MAPE cùng thứ tuần trước, cùng 28 ngày (%)</field>
+    </record>
+    <record id="field_x_tpc_ml_run_x_shift_count" model="ir.model.fields">
+        <field name="name">x_shift_count</field>
+        <field name="model_id" ref="model_x_tpc_ml_run"/>
+        <field name="ttype">integer</field>
+        <field name="field_description">Số ca mới</field>
+    </record>
+    <record id="field_x_tpc_ml_run_x_open_count" model="ir.model.fields">
+        <field name="name">x_open_count</field>
+        <field name="model_id" ref="model_x_tpc_ml_run"/>
+        <field name="ttype">integer</field>
+        <field name="field_description">Ca chưa có người</field>
+    </record>
+    <record id="field_x_tpc_ml_run_x_forecast_text" model="ir.model.fields">
+        <field name="name">x_forecast_text</field>
+        <field name="model_id" ref="model_x_tpc_ml_run"/>
+        <field name="ttype">text</field>
+        <field name="field_description">Dự báo 7 ngày tới</field>
+    </record>
+    <record id="field_x_tpc_ml_run_x_plan_text" model="ir.model.fields">
+        <field name="name">x_plan_text</field>
+        <field name="model_id" ref="model_x_tpc_ml_run"/>
+        <field name="ttype">text</field>
+        <field name="field_description">Xếp ca</field>
+    </record>
+    <record id="field_x_tpc_ml_run_x_coef_text" model="ir.model.fields">
+        <field name="name">x_coef_text</field>
+        <field name="model_id" ref="model_x_tpc_ml_run"/>
+        <field name="ttype">text</field>
+        <field name="field_description">Mức quan trọng đặc trưng (giảm phương sai)</field>
+    </record>
+    <record id="field_x_tpc_ml_run_x_name" model="ir.model.fields">
+        <field name="name">x_name</field>
+        <field name="model_id" ref="model_x_tpc_ml_run"/>
+        <field name="ttype">char</field>
+        <field name="field_description">Lần chạy</field>
+        <field name="depends">x_anchor</field>
+        <field name="compute">for record in self:
+    record['x_name'] = 'Dữ liệu đến %s' % record.x_anchor.strftime('%d/%m/%Y') if record.x_anchor else 'Lần chạy'</field>
+        <field name="store" eval="True"/>
+        <field name="readonly" eval="True"/>
+    </record>
+
+    <!-- Doanh thu lịch sử trước khi dùng Odoo, chỉ để huấn luyện (đặc trưng cùng kỳ năm trước) -->
+    <record id="model_x_tpc_ml_lich_su" model="ir.model">
+        <field name="name">Doanh thu lịch sử huấn luyện ML</field>
+        <field name="model">x_tpc_ml_lich_su</field>
+    </record>
+    <record id="field_x_tpc_ml_lich_su_x_company_id" model="ir.model.fields">
+        <field name="name">x_company_id</field>
+        <field name="model_id" ref="model_x_tpc_ml_lich_su"/>
+        <field name="ttype">many2one</field>
+        <field name="field_description">Cửa hàng</field>
+        <field name="relation">res.company</field>
+        <field name="on_delete">cascade</field>
+    </record>
+    <record id="field_x_tpc_ml_lich_su_x_date" model="ir.model.fields">
+        <field name="name">x_date</field>
+        <field name="model_id" ref="model_x_tpc_ml_lich_su"/>
+        <field name="ttype">date</field>
+        <field name="field_description">Ngày</field>
+    </record>
+    <record id="field_x_tpc_ml_lich_su_x_sales" model="ir.model.fields">
+        <field name="name">x_sales</field>
+        <field name="model_id" ref="model_x_tpc_ml_lich_su"/>
+        <field name="ttype">float</field>
+        <field name="field_description">Doanh thu thực tế (đ)</field>
+    </record>
+    <record id="field_x_tpc_ml_lich_su_x_name" model="ir.model.fields">
+        <field name="name">x_name</field>
+        <field name="model_id" ref="model_x_tpc_ml_lich_su"/>
+        <field name="ttype">char</field>
+        <field name="field_description">Tên</field>
+        <field name="depends">x_date</field>
+        <field name="compute">for record in self:
+    record['x_name'] = record.x_date.strftime('%d/%m/%Y') if record.x_date else ''</field>
+        <field name="store" eval="True"/>
+        <field name="readonly" eval="True"/>
+    </record>
+</odoo>

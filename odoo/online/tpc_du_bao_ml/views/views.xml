@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Dự báo theo ngày: thực tế, dự báo TPC, dự báo ML -->
+    <record id="view_forecast_ml_list" model="ir.ui.view">
+        <field name="name">x_tpc_forecast.ml.list</field>
+        <field name="model">x_tpc_forecast</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" default_order="x_date desc" decoration-danger="x_ml_ape &gt; 25">
+                <field name="x_date"/>
+                <field name="x_weekday" optional="show"/>
+                <field name="x_actual_sales" sum="Tổng"/>
+                <field name="x_ml_forecast" sum="Tổng"/>
+                <field name="x_ml_ape" avg="TB"/>
+                <field name="x_forecast_sales" optional="show"/>
+                <field name="x_required_hours" optional="show"/>
+                <field name="x_ml_auto" optional="show"/>
+                <field name="x_ml_gia_lap" optional="hide"/>
+                <field name="x_ml_anchor" optional="hide"/>
+                <field name="x_ml_plan_anchor" optional="hide"/>
+                <field name="x_company_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_forecast_ml_graph" model="ir.ui.view">
+        <field name="name">x_tpc_forecast.ml.graph</field>
+        <field name="model">x_tpc_forecast</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <graph type="line" sample="0">
+                <field name="x_date" interval="day"/>
+                <field name="x_actual_sales" type="measure"/>
+                <field name="x_ml_forecast" type="measure"/>
+                <field name="x_forecast_sales" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="action_forecast_ml" model="ir.actions.act_window">
+        <field name="name">Dự báo ML theo ngày</field>
+        <field name="res_model">x_tpc_forecast</field>
+        <field name="view_mode">list,graph,form</field>
+        <field name="domain">[('x_ml_forecast', '>', 0)]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_forecast_ml_list')}),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('view_forecast_ml_graph')})]"/>
+    </record>
+
+    <!-- Lịch sử dự báo (mỗi lần chạy suy luận + xếp ca) -->
+    <record id="view_ml_run_list" model="ir.ui.view">
+        <field name="name">x_tpc_ml_run.list</field>
+        <field name="model">x_tpc_ml_run</field>
+        <field name="arch" type="xml">
+            <list create="0" default_order="id desc">
+                <field name="create_date" string="Chạy lúc"/>
+                <field name="x_anchor"/>
+                <field name="x_n_train"/>
+                <field name="x_seconds" optional="show"/>
+                <field name="x_live_mape"/>
+                <field name="x_tpc_mape"/>
+                <field name="x_naive_mape"/>
+                <field name="x_shift_count"/>
+                <field name="x_open_count"/>
+                <field name="x_company_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_ml_run_form" model="ir.ui.view">
+        <field name="name">x_tpc_ml_run.form</field>
+        <field name="model">x_tpc_ml_run</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0">
+                <sheet>
+                    <div class="oe_title"><h1><field name="x_name"/></h1></div>
+                    <group>
+                        <group string="Mô hình (Extra Trees huấn luyện offline bằng sklearn)">
+                            <field name="x_company_id"/>
+                            <field name="x_train_from"/>
+                            <field name="x_model_to"/>
+                            <field name="x_anchor"/>
+                            <field name="x_n_train"/>
+                            <field name="x_n_trees"/>
+                            <field name="x_seconds"/>
+                        </group>
+                        <group string="Sai số">
+                            <field name="x_backtest_mape"/>
+                            <field name="x_live_mape"/>
+                            <field name="x_tpc_mape"/>
+                            <field name="x_naive_mape"/>
+                            <field name="x_shift_count"/>
+                            <field name="x_open_count"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Dự báo 7 ngày"><field name="x_forecast_text" nolabel="1"/></page>
+                        <page string="Xếp ca"><field name="x_plan_text" nolabel="1"/></page>
+                        <page string="Mức quan trọng đặc trưng"><field name="x_coef_text" nolabel="1"/></page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_ml_run" model="ir.actions.act_window">
+        <field name="name">Lịch sử dự báo</field>
+        <field name="res_model">x_tpc_ml_run</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Doanh thu lịch sử: nhập bằng Nhập bản ghi (file do build_lich_su_ml.py sinh) -->
+    <record id="view_ml_lich_su_list" model="ir.ui.view">
+        <field name="name">x_tpc_ml_lich_su.list</field>
+        <field name="model">x_tpc_ml_lich_su</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" default_order="x_date desc">
+                <field name="x_date"/>
+                <field name="x_sales" sum="Tổng"/>
+                <field name="x_company_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_ml_lich_su" model="ir.actions.act_window">
+        <field name="name">Doanh thu lịch sử (dữ liệu huấn luyện)</field>
+        <field name="res_model">x_tpc_ml_lich_su</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html"><p>Nhập doanh thu các ngày trước khi dùng Odoo (⚙ → Nhập bản ghi).
+            Mô hình dùng để tính đặc trưng "cùng kỳ năm trước"; không ảnh hưởng báo cáo %COL.</p></field>
+    </record>
+
+    <!-- Ca do ML xếp -->
+    <record id="action_ml_slots" model="ir.actions.act_window">
+        <field name="name">Ca do ML xếp</field>
+        <field name="res_model">planning.slot</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('name', '=', 'TPC ML')]</field>
+        <field name="context">{'search_default_group_by_start_datetime': 1}</field>
+    </record>
+</odoo>

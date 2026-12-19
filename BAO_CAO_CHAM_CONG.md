@@ -1,6 +1,8 @@
 # Báo cáo hiện trạng tính năng chấm công – TPC
 
 > Cập nhật: 17/12/2026 · Số liệu kiểm tra trực tiếp trên Odoo online `edu-tpc.odoo.com`
+>
+> **Cập nhật 19/12/2026:** phần lớn khoảng trống ở mục 3 đã được hoanggsonn3112 (Sơn) làm trực tiếp trên Odoo ngày 17/12 (máy giả lập, Log quẹt thẻ, bảng Chuyên cần, PIN đủ 49 người). Hiện trạng mới và phần bổ sung xem **mục 7**; các mục 1–5 giữ nguyên làm lịch sử.
 
 ## 1. Tóm tắt
 
@@ -139,3 +141,73 @@ chamcong/
 - **API key** đọc từ `.env` (đã gitignore), dùng tài khoản riêng có quyền tối thiểu; không đưa key vào code hay báo cáo.
 - **Múi giờ:** Odoo lưu giờ UTC, máy chấm công ghi giờ Việt Nam (UTC+7). Bộ đồng bộ phải đổi giờ, nếu không lượt quẹt ca tối sẽ rơi sang ngày khác.
 - **Câu hỏi mở:** nhóm chọn phương án bridge hay webhook; ai giữ tài khoản API dành cho bộ đồng bộ.
+
+## 6. Phương án chốt: điện thoại đóng vai máy chấm công (thử nghiệm 19/12/2026)
+
+Nhóm chốt: **app Android (APK)** đóng vai máy chấm công, nhân viên chọn tên và nhập PIN; app **gọi thẳng API Kiosk có sẵn của Odoo**, không cần server trung gian (giống chế độ đẩy ADMS của máy ZKTeco).
+
+```
+[Điện thoại – app APK]  ── HTTPS, JSON-RPC ──►  [Odoo Online]
+  chọn NV + nhập PIN                              /hr_attendance/manual_selection → hr.attendance (in_mode = kiosk)
+                                                  → tpc_cham_cong_bo_sung so với ca, ghi vào bảng Chuyên cần của Sơn
+```
+
+### 6.1. Các API đã thử (không cần đăng nhập, chỉ cần mã kiosk của công ty)
+
+| Đường dẫn | Tham số | Kết quả thử |
+|---|---|---|
+| `/hr_attendance/employees_infos` | `token, limit, offset, domain` | Trả danh sách nhân viên (tên, chức vụ, ảnh, trạng thái vào/ra) |
+| `/hr_attendance/attendance_employee_data` | `token, employee_id` | Trả trạng thái 1 nhân viên; sai token trả `{}` |
+| `/hr_attendance/manual_selection` | `token, employee_id, pin_code` | Đúng PIN: lần 1 vào ca, lần 2 ra ca. Sai PIN: trả `{}`, không ghi gì |
+
+- Gọi bằng `POST` JSON `{"jsonrpc":"2.0","method":"call","params":{...}}`.
+- Mã kiosk (`token`) lấy trong *Chấm công → Cấu hình → Chế độ Kiosk* (URL kiosk). Đây là mã bí mật: **không commit vào git**; app nhập mã này ở màn hình cài đặt lần đầu.
+- Kiosk đang cấu hình: chế độ chọn tên thủ công (`manual`), bắt buộc PIN.
+- Bản ghi thử: hr.attendance **id 289** (Huỳnh Ngọc Hân, 19/12/2026), nhãn lô `TEST-API-KIOSK (xoá được)`. MCP không có quyền xoá, nhóm xoá tay trong Odoo.
+
+### 6.2. Giới hạn cần biết
+
+- **Giờ chấm công là giờ server lúc nhận yêu cầu**, app không gửi được giờ quẹt. Hệ quả: chỉ demo được theo thời gian thực (không giả lập được lượt quẹt của tuần 31/08–06/09); chế độ offline nếu làm thì giờ sẽ bị lệch thành giờ gửi.
+- API Kiosk là API nội bộ của Odoo, không có tài liệu chính thức, có thể thay đổi khi Odoo nâng cấp.
+- Ai có mã kiosk là chấm công được cho mọi nhân viên có PIN → PIN là lớp bảo vệ duy nhất, giống Kiosk trên trình duyệt.
+
+### 6.3. App đã code
+
+Thư mục `chamcong_app/` (React Native + Expo SDK 58), hướng dẫn chạy, build APK và kịch bản demo ở `chamcong_app/HUONG_DAN.md`. Đã chạy thử phần gọi API với Odoo thật: lấy được 49 nhân viên, sai PIN và sai mã kiosk đều bị từ chối đúng.
+
+## 7. Hiện trạng 19/12/2026 và phân hệ bổ sung
+
+### 7.1. Phần Sơn đã làm trên Odoo (17–18/12, chưa có trong git)
+
+App **Nhân công TPC → Chấm công máy**:
+
+| Thành phần | Nội dung |
+|---|---|
+| Máy chấm công giả lập `ZK-SIM-Q1` | Sinh lượt quẹt thẻ theo lịch ca tuần 01–06/09/2026, lô `DEMO-CC-2026-09` |
+| *Log quẹt thẻ* (`x_tpc_cham_cong_log`) | 419 lượt: 392 hợp lệ, 13 thiếu giờ ra, 11 trùng, 2 không khớp nhân viên |
+| *Chuyên cần (kế hoạch và thực tế)* (`x_tpc_chuyen_can`) | 211 ca: 158 đúng giờ, 25 đi muộn, 13 về sớm, 13 thiếu giờ ra, 2 vắng ca |
+| Mã PIN | Đủ 49/49 nhân viên, quy ước `1000 + ID` |
+
+Hai cách chấm công: **quẹt thẻ** (máy giả lập) và **mã PIN** (Kiosk Odoo / app điện thoại).
+
+### 7.2. Chỗ còn thiếu (kiểm chứng bằng lượt chấm thật của Bùi Văn Long qua app, 19/12)
+
+- Bảng Chuyên cần và Log quẹt thẻ chỉ có dữ liệu tuần demo, tính bằng script ngoài Odoo. Lượt chấm Kiosk / app **không vào hai bảng này**, nên không ra được Đúng giờ / Đi muộn cho ca mới.
+- Code của Sơn chưa đưa lên git.
+
+### 7.3. Phân hệ `odoo/online/tpc_cham_cong_bo_sung`
+
+Thay cho bản `tpc_cham_cong` cũ (chưa từng nhập lên Odoo, trùng với phần của Sơn nên đã bỏ). Phân hệ **không tạo bảng, trường hay màn hình mới**, chỉ ghi thêm vào hai bảng của Sơn:
+
+| Thành phần | Chỗ dùng | Việc làm |
+|---|---|---|
+| *Cập nhật chuyên cần* | Planning → chọn ca → Hành động | So lượt chấm với ca, tạo/cập nhật dòng Chuyên cần của ca (cho phép lệch 5 phút); ghi lượt Kiosk/app vào Log quẹt thẻ với máy `KIOSK-APP` |
+| *Cập nhật chuyên cần 7 ngày* | Menu **Nhân công TPC → Cập nhật chuyên cần (Kiosk/App)**; Chấm công → chọn dòng → Hành động | Chạy hành động trên cho mọi ca 7 ngày gần nhất |
+| Tác vụ 23:05 | Tự động | Như trên, mỗi tối sau tác vụ %COL 23:00 |
+
+An toàn dữ liệu:
+- Chỉ xử lý ca **từ 07/09/2026**: không sửa, không xoá dữ liệu tuần demo 31/08 – 06/09 và lô `DEMO-CC-2026-09`.
+- Không xoá gì; dòng Chuyên cần được tìm theo ca (`x_slot_id`), có thì cập nhật, chưa có thì tạo.
+- Tên phân hệ khác hẳn để không ghi đè phân hệ của Sơn khi nhập.
+
+Ca thử: Planning **#1033**, Bùi Văn Long, 01:45 – 03:00 ngày 19/12/2026, tên "TEST app chấm công (xoá được)".

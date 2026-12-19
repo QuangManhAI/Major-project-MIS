@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_tpc_ml" name="Dự báo ML &amp; xếp ca" parent="tpc_labour_online.menu_tpc_root" sequence="25"/>
+    <menuitem id="menu_tpc_ml_run" name="Chạy dự báo &amp; xếp ca 7 ngày tới" parent="menu_tpc_ml" sequence="1" action="action_tpc_ml_run"/>
+    <menuitem id="menu_tpc_ml_forecast" name="Dự báo ML theo ngày" parent="menu_tpc_ml" sequence="2" action="action_forecast_ml"/>
+    <menuitem id="menu_tpc_ml_slots" name="Ca do ML xếp" parent="menu_tpc_ml" sequence="3" action="action_ml_slots"/>
+    <menuitem id="menu_tpc_ml_history" name="Lịch sử dự báo" parent="menu_tpc_ml" sequence="4" action="action_ml_run"/>
+    <!-- dữ liệu nền: để trong Cấu hình; khởi tạo/xoá giả lập nằm trong ⚙ Hành động của danh sách, không lên menu -->
+    <menuitem id="menu_tpc_ml_lich_su" name="Doanh thu lịch sử (dự báo ML)" parent="tpc_labour_online.menu_tpc_config" sequence="20" action="action_ml_lich_su"/>
+
+    <!-- Nhập phân hệ (base_import_module) không tự xoá bản ghi đã bỏ khỏi phân hệ: xoá tường minh những gì bản trước
+         tạo ra. Bản ghi không còn thì Odoo chỉ ghi cảnh báo, không lỗi. -->
+    <delete model="ir.ui.menu" id="menu_tpc_ml_demo"/>
+    <delete model="ir.ui.menu" id="menu_tpc_ml_xoa_gia_lap"/>
+    <delete model="ir.cron" id="cron_tpc_ml_demo"/>
+    <delete model="ir.actions.server" id="action_tpc_ml_demo_chay"/>
+</odoo>

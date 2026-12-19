@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="cron_tpc_ml_gia_lap" model="ir.cron">
+        <field name="name">TPC: giả lập doanh thu cuối ngày (23:20) – tắt khi có POS thật</field>
+        <field name="model_id" ref="tpc_labour_online.model_x_tpc_forecast"/>
+        <field name="state">code</field>
+        <field name="code">env.ref('tpc_du_bao_ml.action_tpc_ml_gia_lap').run()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <!-- 23:20 giờ Việt Nam = 16:20 UTC, sau 22:00 nên điền cả ngày hôm nay -->
+        <field name="nextcall" eval="(DateTime.now().replace(hour=16, minute=20, second=0)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="cron_tpc_ml_run" model="ir.cron">
+        <field name="name">TPC: dự báo ML và xếp ca (trượt cửa sổ hằng ngày, 23:30)</field>
+        <field name="model_id" ref="tpc_labour_online.model_x_tpc_forecast"/>
+        <field name="state">code</field>
+        <field name="code">env.ref('tpc_du_bao_ml.action_tpc_ml_run').run()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <!-- 23:30 giờ Việt Nam = 16:30 UTC, sau cron %COL 23:00 của tpc_labour_online -->
+        <field name="nextcall" eval="(DateTime.now().replace(hour=16, minute=30, second=0)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

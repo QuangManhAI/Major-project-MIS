@@ -1,15 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
     <!-- Chạy sau tác vụ %COL 23:00 của tpc_labour_online -->
-    <record id="cron_tpc_doi_chieu_ca" model="ir.cron">
-        <field name="name">TPC: đối chiếu chấm công theo ca (23:05)</field>
+    <record id="cron_tpc_cap_nhat_chuyen_can" model="ir.cron">
+        <field name="name">TPC: cập nhật chuyên cần 7 ngày từ Kiosk/App (23:05)</field>
         <field name="model_id" ref="planning.model_planning_slot"/>
         <field name="state">code</field>
-        <field name="code">now = datetime.datetime.now()
-slots = model.search([('start_datetime', '&gt;=', now - datetime.timedelta(days=7)), ('start_datetime', '&lt;', now)])
-if slots:
-    env.ref('tpc_cham_cong.action_tpc_doi_chieu_ca').with_context(
-        active_model='planning.slot', active_ids=slots.ids).run()</field>
+        <field name="code">env.ref('tpc_cham_cong_bo_sung.action_tpc_cap_nhat_7_ngay').run()</field>
         <field name="interval_number">1</field>
         <field name="interval_type">days</field>
         <!-- 23:05 giờ Việt Nam = 16:05 UTC -->

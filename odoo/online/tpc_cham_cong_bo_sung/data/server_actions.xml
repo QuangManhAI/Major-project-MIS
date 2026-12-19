@@ -1,69 +1,113 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- P4: so chấm công (hr.attendance) với ca đã xếp; cho phép lệch 5 phút -->
-    <record id="action_tpc_doi_chieu_ca" model="ir.actions.server">
-        <field name="name">Đối chiếu chấm công</field>
+    <!-- P4: so chấm công (hr.attendance) với ca Planning, ghi vào bảng Chuyên cần và Log quẹt thẻ đã có.
+         Chỉ ca từ 07/09/2026 để không đụng dữ liệu demo 31/08 – 06/09 (lô DEMO-CC-2026-09). -->
+    <record id="action_tpc_cap_nhat_chuyen_can" model="ir.actions.server">
+        <field name="name">Cập nhật chuyên cần</field>
         <field name="model_id" ref="planning.model_planning_slot"/>
         <field name="binding_model_id" ref="planning.model_planning_slot"/>
         <field name="binding_view_types">list,form</field>
         <field name="state">code</field>
         <field name="code">GRACE = 5
-Attendance = env['hr.attendance'].sudo()
+CUTOFF = datetime.datetime(2026, 9, 6, 17, 0)  # 07/09/2026 00:00 giờ Việt Nam
+DEVICE = 'KIOSK-APP'
+VN = datetime.timedelta(hours=7)
+if 'x_tpc_chuyen_can' not in env or 'x_tpc_cham_cong_log' not in env:
+    raise UserError('Chưa có bảng Chuyên cần / Log quẹt thẻ (menu Chấm công máy) trên Odoo.')
+CC = env['x_tpc_chuyen_can'].sudo()
+Log = env['x_tpc_cham_cong_log'].sudo()
+Att = env['hr.attendance'].sudo()
 now = datetime.datetime.now()
+slots = records.filtered(lambda s: s.employee_ids and s.start_datetime and s.end_datetime
+                         and s.start_datetime &gt;= CUTOFF and s.start_datetime &lt;= now)
 counts = {}
-for slot in records:
+for slot in slots:
     emp = slot.employee_ids[:1]
-    vals = {'x_tpc_check_in': False, 'x_tpc_check_out': False, 'x_tpc_actual_hours': 0.0,
-            'x_tpc_late_min': 0, 'x_tpc_early_min': 0}
-    if not emp or not slot.start_datetime or not slot.end_datetime:
-        vals['x_tpc_att_state'] = 'Ca trống'
-    else:
-        # lượt chấm công bắt đầu từ 2 giờ trước ca đến trước giờ kết thúc ca (ca gãy không bị lẫn)
-        atts = Attendance.search([('employee_id', '=', emp.id),
-                                  ('check_in', '&gt;=', slot.start_datetime - datetime.timedelta(hours=2)),
-                                  ('check_in', '&lt;', slot.end_datetime)], order='check_in')
-        if not atts:
-            vals['x_tpc_att_state'] = 'Chưa diễn ra' if slot.end_datetime &gt; now else 'Vắng'
+    ended = slot.end_datetime &lt;= now
+    # lượt chấm công bắt đầu từ 2 giờ trước ca đến trước giờ kết thúc ca
+    atts = Att.search([('employee_id', '=', emp.id),
+                       ('check_in', '&gt;=', slot.start_datetime - datetime.timedelta(hours=2)),
+                       ('check_in', '&lt;', slot.end_datetime)], order='check_in')
+    if not atts and not ended:
+        continue
+    vals = {'x_name': '%s · %s' % (emp.name, slot.role_id.name or ''),
+            'x_date': (slot.start_datetime + VN).date(),
+            'x_employee_id': emp.id, 'x_role_id': slot.role_id.id, 'x_slot_id': slot.id,
+            'x_company_id': (slot.company_id or emp.company_id).id,
+            'x_plan_start': slot.start_datetime, 'x_plan_end': slot.end_datetime,
+            'x_plan_hours': slot.allocated_hours, 'x_attendance_id': atts[:1].id,
+            'x_check_in': False, 'x_check_out': False, 'x_actual_hours': 0.0,
+            'x_late_min': 0, 'x_early_min': 0, 'x_status': 'vang'}
+    if atts:
+        ci = atts[0].check_in
+        closed = atts.filtered(lambda a: a.check_out)
+        co = max(closed.mapped('check_out')) if len(closed) == len(atts) else False
+        late = max(0, int((ci - slot.start_datetime).total_seconds() // 60))
+        early = max(0, int((slot.end_datetime - co).total_seconds() // 60)) if co else 0
+        # ca đang diễn ra mà chưa ra ca thì chỉ xét đi muộn; hết ca vẫn chưa ra mới là thiếu giờ ra
+        if not co and ended:
+            status = 'thieu_ra'
+        elif late &gt; GRACE and early &gt; GRACE:
+            status = 'muon_som'
+        elif late &gt; GRACE:
+            status = 'di_muon'
+        elif early &gt; GRACE:
+            status = 've_som'
         else:
-            ci = atts[0].check_in
-            closed = atts.filtered(lambda a: a.check_out)
-            co = max(closed.mapped('check_out')) if len(closed) == len(atts) else False
-            late = max(0, int((ci - slot.start_datetime).total_seconds() // 60))
-            early = max(0, int((slot.end_datetime - co).total_seconds() // 60)) if co else 0
-            if not co:
-                state = 'Thiếu check-out'
-            elif late &gt; GRACE and early &gt; GRACE:
-                state = 'Muộn &amp; về sớm'
-            elif late &gt; GRACE:
-                state = 'Đi muộn'
-            elif early &gt; GRACE:
-                state = 'Về sớm'
-            else:
-                state = 'Đúng giờ'
-            vals.update({'x_tpc_check_in': ci, 'x_tpc_check_out': co,
-                         'x_tpc_actual_hours': round(sum(closed.mapped('worked_hours')), 2),
-                         'x_tpc_late_min': late, 'x_tpc_early_min': early, 'x_tpc_att_state': state})
-    slot.write(vals)
-    counts[vals['x_tpc_att_state']] = counts.get(vals['x_tpc_att_state'], 0) + 1
+            status = 'dung_gio'
+        vals.update({'x_check_in': ci, 'x_check_out': co,
+                     'x_actual_hours': round(sum(closed.mapped('worked_hours')), 2),
+                     'x_late_min': late, 'x_early_min': early, 'x_status': status})
+    row = CC.search([('x_slot_id', '=', slot.id)], limit=1)
+    if row:
+        row.write(vals)
+    else:
+        CC.create(vals)
+    counts[vals['x_status']] = counts.get(vals['x_status'], 0) + 1
+
+# lượt chấm Kiosk / app điện thoại -> Log quẹt thẻ (mỗi lượt một dòng vào, một dòng ra)
+logs = 0
+if slots:
+    lo = max(CUTOFF, min(slots.mapped('start_datetime')) - datetime.timedelta(hours=2))
+    for att in Att.search([('in_mode', '=', 'kiosk'), ('check_in', '&gt;=', lo), ('check_in', '&lt;=', now)]):
+        emp = att.employee_id
+        status = 'hop_le' if att.check_out else 'thieu_ra'
+        punches = [('in', att.check_in)] + ([('out', att.check_out)] if att.check_out else [])
+        for ptype, t in punches:
+            old = Log.search([('x_attendance_id', '=', att.id), ('x_punch_type', '=', ptype)], limit=1)
+            if old:
+                if old.x_status != status:
+                    old.write({'x_status': status})
+                continue
+            Log.create({'x_name': '%s|%s|%s' % (DEVICE, emp.pin or '', t), 'x_pin': emp.pin,
+                        'x_employee_id': emp.id, 'x_punch_time': t, 'x_punch_type': ptype,
+                        'x_status': status, 'x_device': DEVICE, 'x_batch': DEVICE,
+                        'x_note': 'Kiosk Odoo / app điện thoại', 'x_attendance_id': att.id,
+                        'x_company_id': emp.company_id.id})
+            logs += 1
+
+LABEL = {'dung_gio': 'Đúng giờ', 'di_muon': 'Đi muộn', 've_som': 'Về sớm', 'muon_som': 'Đi muộn và về sớm',
+         'thieu_ra': 'Thiếu giờ ra', 'vang': 'Vắng ca'}
+done = sum(counts.values())
+msg = ', '.join('%s: %s' % (LABEL[k], v) for k, v in sorted(counts.items())) or 'Không có ca nào cần cập nhật'
+msg += '. Ghi %s lượt Kiosk/app vào Log quẹt thẻ.' % logs
+if len(records) &gt; done:
+    msg += ' Bỏ qua %s ca (tuần demo trước 07/09, chưa bắt đầu hoặc chưa xếp người).' % (len(records) - done)
 action = {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {
-    'title': 'Đã đối chiếu %s ca' % len(records), 'type': 'success', 'sticky': False,
-    'message': ', '.join('%s: %s' % (k, v) for k, v in sorted(counts.items()))}}</field>
+    'title': 'Đã cập nhật chuyên cần %s ca' % done, 'type': 'success', 'sticky': False, 'message': msg}}</field>
     </record>
 
-    <!-- P4: gán mã PIN Kiosk cho nhân viên chưa có (PIN = 1000 + ID, khớp các PIN thử nghiệm đã cấu hình) -->
-    <record id="action_tpc_gan_pin" model="ir.actions.server">
-        <field name="name">Gán mã PIN Kiosk</field>
-        <field name="model_id" ref="hr.model_hr_employee"/>
-        <field name="binding_model_id" ref="hr.model_hr_employee"/>
+    <!-- Chạy hành động trên cho các ca 7 ngày gần nhất: dùng từ menu, danh sách Chấm công và tác vụ 23:05 -->
+    <record id="action_tpc_cap_nhat_7_ngay" model="ir.actions.server">
+        <field name="name">Cập nhật chuyên cần 7 ngày</field>
+        <field name="model_id" ref="hr_attendance.model_hr_attendance"/>
+        <field name="binding_model_id" ref="hr_attendance.model_hr_attendance"/>
         <field name="binding_view_types">list</field>
         <field name="state">code</field>
-        <field name="code">done = 0
-for emp in records.sudo():
-    if not emp.pin:
-        emp.write({'pin': str(1000 + emp.id)})
-        done += 1
-action = {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {
-    'title': 'Đã gán mã PIN cho %s nhân viên' % done, 'type': 'success', 'sticky': False,
-    'message': 'Nhân viên đã có PIN được giữ nguyên.'}}</field>
+        <field name="code">now = datetime.datetime.now()
+slots = env['planning.slot'].search([('start_datetime', '&gt;=', now - datetime.timedelta(days=7)),
+                                     ('start_datetime', '&lt;=', now)])
+action = env.ref('tpc_cham_cong_bo_sung.action_tpc_cap_nhat_chuyen_can').with_context(
+    active_model='planning.slot', active_ids=slots.ids, active_id=slots[:1].id).run()</field>
     </record>
 </odoo>
